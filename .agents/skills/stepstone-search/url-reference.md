@@ -51,7 +51,7 @@ Other `__PRELOADED_STATE__` blobs on the page are not valid JSON (`undefined` li
 | Path in the object | Meaning |
 |--------------------|---------|
 | `searchResults.items[]` | the 25 hits of page 1 |
-| `searchResults.resultFilterInfo.numberOfResults` | total hits (`meta.total`); reported as 0 when no item is `main` |
+| `searchResults.resultFilterInfo.numberOfResults` | total hits (`meta.total`); replaced by the number of `main` cards when the page has any `semantic` item (all real matches fit on the page), so 0 when no item is `main` |
 
 Item fields used:
 

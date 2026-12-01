@@ -52,8 +52,9 @@ search as `Museumspaedagogik`). Send one plain term per call.
 
 Only the **first result page (25 hits)** is available. Further pages need a `?page=`
 query string, which robots.txt disallows, so `--page 2` fails with `PAGE_UNSUPPORTED`.
-`meta.total` shows how many hits StepStone has; narrow the search with `--location` or
-a more specific term to reach the rest.
+`meta.total` shows how many hits StepStone has; when the page also carries unrelated
+fallback postings, all real matches fit on it and `meta.total` equals `count`. Otherwise narrow
+the search with `--location` or a more specific term to reach the rest.
 
 Flags:
 - `--query <text>` / `-q <text>` — **required.** One search term.

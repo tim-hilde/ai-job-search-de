@@ -163,7 +163,15 @@ test("only main items are matches; the semantic fallback is dropped", () => {
       resultFilterInfo: { numberOfResults: 40 },
     },
   });
-  expect(parseSearchState(mixed)).toMatchObject({ total: 40, items: [{ id: "1" }, { id: "3" }] });
+  expect(parseSearchState(mixed)).toMatchObject({ total: 2, items: [{ id: "1" }, { id: "3" }] });
+});
+
+test("25 main items and no semantic filler keep numberOfResults", () => {
+  const items = Array.from({ length: 25 }, (_, i) => ({
+    section: "main", id: i + 1, title: "T" + i, url: "/stellenangebote--t--" + (i + 1) + "-inline.html",
+  }));
+  const page = pageWith({ searchResults: { items, resultFilterInfo: { numberOfResults: 524 } } });
+  expect(parseSearchState(page)).toMatchObject({ total: 524 });
 });
 
 test("a page of only semantic items is zero matches with total 0", () => {

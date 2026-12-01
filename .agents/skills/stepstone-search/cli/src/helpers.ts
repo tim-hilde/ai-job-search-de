@@ -199,7 +199,7 @@ export function decodeHtmlEntities(text: string): string {
  * markup as easily as through a numeric entity.
  */
 const INVISIBLE_CHARS =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­؜᠎​-‏‪-‮⁠-⁯︀-️﻿\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu
 
 /** Strip INVISIBLE_CHARS from every string in a result, recursively: the CLI's output boundary. */
 export function stripInvisible<T>(value: T): T {
@@ -389,8 +389,9 @@ export function parseSearchState(html: string): { total: number | null; items: J
   if (matches.length > 0 && cards.length === 0) {
     throw new ParseError("StepStone main items could not be read (page layout changed?)")
   }
+  const hasSemantic = rawItems.some((r) => r?.section === "semantic")
   return {
-    total: matches.length === 0 ? 0 : typeof total === "number" ? total : null,
+    total: matches.length === 0 || hasSemantic ? cards.length : typeof total === "number" ? total : null,
     items: cards,
   }
 }
