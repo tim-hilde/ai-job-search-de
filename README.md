@@ -55,18 +55,29 @@ Dieser Fork passt AI Job Search an den deutschen Arbeitsmarkt an, vor allem für
 
 Git brauchst du dafür nicht. `/setup` überspringt die Git-Prüfung dann einfach.
 
-**Wichtig: Börsen nur privat nutzen, wenige Abfragen**
+**Bun muss installiert sein**
 
-Die Börsen-Werkzeuge sind nur für die private Stellensuche gedacht. Bitte nutze sie nicht für Weitergabe oder Massenabfragen und stelle nur wenige Abfragen pro Tag. Bevor du eine Börse einschaltest, lies in ihrer `SKILL.md` den Abschnitt „⚠️ Personal use only". Eingeschaltet wird sie dort mit `enabled: true`.
+Die drei Börsen-Werkzeuge laufen mit dem Programm [Bun](https://bun.sh). Ohne Bun funktionieren sie nicht, die Suche über die normale Websuche (zum Beispiel Indeed) läuft aber auch ohne. Wie du Bun installierst, steht in [SETUP.md](SETUP.md) im Abschnitt „Bun (for job search tools)". Du kannst auch einfach Claude Code bitten, Bun für dich zu installieren.
 
+**Börsen einschalten**
+
+Alle drei Börsen sind zu Beginn ausgeschaltet. Den Schalter findest du in der Datei `.agents/skills/<name>/SKILL.md` (zum Beispiel `.agents/skills/stepstone-search/SKILL.md`). Der Ordner `.agents` ist versteckt. Ganz oben steht dort die Zeile `enabled: false`. Zum Einschalten wird daraus `enabled: true`. Am einfachsten bittest du Claude Code, die Datei zu öffnen und die Börse einzuschalten.
+
+**Wichtig: Börsen nur privat nutzen, nur wenige Abfragen**
+
+Die Börsen-Werkzeuge sind nur für deine eigene, private Stellensuche gedacht. Nutze sie nicht geschäftlich und nicht, um große Mengen an Daten zu sammeln. Halte die Zahl der Abfragen klein. Bevor du eine Börse einschaltest, lies in ihrer `SKILL.md` den Abschnitt „⚠️ Personal use only".
+
+- **LinkedIn** ist die riskanteste der drei Börsen: Die Nutzungsbedingungen von LinkedIn verbieten automatische Zugriffe. Es ist möglich, dass LinkedIn dein Konto deshalb sperrt. Schalte `linkedin-search` nur ein, wenn du dieses Risiko bewusst eingehst.
 - **StepStone** liefert pro Suchbegriff nur die erste Ergebnisseite (25 Treffer), weil die robots.txt der Seite Suchen mit weiteren Parametern verbietet.
 - **kultweet** sperrt Job-Bots in seiner robots.txt ausdrücklich. Das Werkzeug prüft diese Datei deshalb vor jeder Suche und bricht ab, wenn die Suche nicht erlaubt ist. Es stellt pro Suche nur eine Anfrage an die Trefferliste. kultweet hat keine eigenen Stellenseiten: Die Anzeigen liegen bei den Arbeitgebern oder als PDF und werden einzeln per WebFetch geladen.
 
 **Updates**
 
-Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Download. Deine persönlichen Dateien werden dabei nicht übernommen, du musst sie von Hand aus dem alten Ordner in den neuen kopieren: `CLAUDE.md`, die Dateien unter `.claude/skills/job-application-assistant/`, den Ordner `cv/` und den Ordner `documents/`.
+Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Download. Deine persönlichen Dateien werden dabei nicht übernommen, du musst sie von Hand aus dem alten Ordner in den neuen kopieren: `CLAUDE.md`, die Dateien unter `.claude/skills/job-application-assistant/`, die Datei `.claude/skills/job-scraper/search-queries.md` (sie wird von `/setup` geschrieben), den Ordner `cv/` und den Ordner `documents/`.
 
-*Der Rest dieser README ist das englische Original.*
+Ein neuer Download setzt außerdem bei allen drei Börsen `enabled` wieder auf `false`. Du musst die Börsen, die du nutzen willst, danach erneut einschalten.
+
+*Der Rest dieser README und die SETUP.md sind das englische Original. In diesem Fork sind die Börsen schon enthalten, deshalb brauchst du die dortigen Schritte zum Kopieren aus community-portals (zum Beispiel jobindex) nicht.*
 
 > [!NOTE]
 > This is an independent open-source project and is not affiliated with, endorsed by, sponsored by, or maintained by Anthropic. Anthropic and Claude Code are referenced only to describe the toolchain this workflow uses.
