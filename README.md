@@ -61,7 +61,7 @@ Die drei Börsen-Werkzeuge laufen mit dem Programm [Bun](https://bun.sh). Ohne B
 
 **Börsen einschalten**
 
-Alle drei Börsen sind zu Beginn ausgeschaltet. Den Schalter findest du in der Datei `.agents/skills/<name>/SKILL.md` (zum Beispiel `.agents/skills/stepstone-search/SKILL.md`). Der Ordner `.agents` ist versteckt. Ganz oben steht dort die Zeile `enabled: false`. Zum Einschalten wird daraus `enabled: true`. Am einfachsten bittest du Claude Code, die Datei zu öffnen und die Börse einzuschalten.
+Alle drei Börsen sind zu Beginn ausgeschaltet. „Ausgeschaltet“ heißt: `/scrape` benutzt sie nicht. Die Erlaubnis, sie auszuführen, bleibt bestehen. Den Schalter findest du in der Datei `.agents/skills/<name>/SKILL.md` (zum Beispiel `.agents/skills/stepstone-search/SKILL.md`). Der Ordner `.agents` ist versteckt. Ganz oben steht dort die Zeile `enabled: false`. Zum Einschalten wird daraus `enabled: true`. Am einfachsten bittest du Claude Code, die Datei zu öffnen und die Börse einzuschalten.
 
 **Wichtig: Börsen nur privat nutzen, nur wenige Abfragen**
 
@@ -77,7 +77,7 @@ Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Downlo
 
 *Profil*
 - `CLAUDE.md`
-- die Dateien unter `.claude/skills/job-application-assistant/`
+- die sieben Profildateien `01-candidate-profile.md` bis `07-interview-prep.md` unter `.claude/skills/job-application-assistant/`. Die übrigen Dateien dieses Ordners (zum Beispiel `SKILL.md`) gehören zum Programm und kommen aus dem neuen Download.
 - `.claude/skills/job-scraper/search-queries.md` (wird von `/setup` geschrieben)
 - `salary_data.json`, falls du diese Datei hast
 - `.env` und weitere `.env.*`-Dateien, falls du sie angelegt hast (Zugangsschlüssel)
@@ -96,7 +96,7 @@ Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Downlo
 - der Ordner `reports/` (Berichte von `/html-report`)
 - der Ordner `gmail_sync/` (Stand der E-Mail-Abgleiche)
 
-Die Dateien `CLAUDE.md`, `.claude/skills/job-application-assistant/` und `search-queries.md` brauchst du nur zu kopieren, wenn du `/setup` nicht neu durchlaufen willst.
+Die Dateien `CLAUDE.md`, die sieben Profildateien und `search-queries.md` brauchst du nur zu kopieren, wenn du `/setup` nicht neu durchlaufen willst.
 
 Ein neuer Download setzt außerdem bei allen drei Börsen `enabled` wieder auf `false`. Du musst die Börsen, die du nutzen willst, danach erneut einschalten.
 

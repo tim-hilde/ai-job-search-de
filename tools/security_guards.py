@@ -83,6 +83,9 @@ ALLOWED_PERMISSIONS = {
     # A fork's portal is pre-approved only inside its own skill (_own_cli_grant);
     # for /scrape, /apply and /rank it adds `Bash(bun run .agents/skills/<name>/cli/src/cli.ts:*)`
     # here and in .claude/settings.json, per /add-portal.
+    "Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/stepstone-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/kultweet-search/cli/src/cli.ts:*)",
     "Bash(python salary_lookup.py:*)",
     "Bash(python3 salary_lookup.py:*)",
     "Bash(python tools/rank_state.py:*)",
@@ -112,9 +115,6 @@ ALLOWED_PERMISSIONS = {
     # the script refuses any --out that does not end in .html.
     "Bash(python tools/html_report.py:*)",
     "Bash(python3 tools/html_report.py:*)",
-    "Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts:*)",
-    "Bash(bun run .agents/skills/stepstone-search/cli/src/cli.ts:*)",
-    "Bash(bun run .agents/skills/kultweet-search/cli/src/cli.ts:*)",
 }
 
 # Rules that must stay in .claude/settings.json permissions.ask. An ask rule
