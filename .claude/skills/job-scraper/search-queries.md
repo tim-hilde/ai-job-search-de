@@ -67,7 +67,9 @@ site:de.indeed.com "[YOUR_PRIMARY_JOB_TITLE_2]" [YOUR_CITY]
 site:de.indeed.com "[YOUR_KEY_SKILL]" [YOUR_CITY]
 site:stepstone.de "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_CITY]
 site:linkedin.com/jobs "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_COUNTRY]
+site:[YOUR_JOB_BOARD] "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_CITY]
 ```
+<!-- optional: weitere Jobbörse aus /setup, z. B. interamt.de; Zeile löschen, wenn keine -->
 
 ### Priority 2: [YOUR_DOMAIN_EXPERTISE]
 <!-- z. B. Museum, Archiv und Bibliothek -->
@@ -89,7 +91,9 @@ site:de.indeed.com [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] OR [YOUR_REGION]
 site:de.indeed.com [YOUR_DOMAIN_KEYWORD_2] [YOUR_COUNTRY]
 site:stepstone.de [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY]
 site:linkedin.com/jobs [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] [YOUR_COUNTRY]
+site:[YOUR_JOB_BOARD] [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] OR [YOUR_REGION]
 ```
+<!-- optional: weitere Jobbörse aus /setup, z. B. interamt.de; Zeile löschen, wenn keine -->
 
 ### Priority 3: [YOUR_ADJACENT_ROLE_TYPE]
 <!-- z. B. Kommunikation, Redaktion und Lektorat, oder Wissenschaft, oder Kulturvermittlung und Bildung -->
@@ -109,7 +113,9 @@ Angrenzende Rollen, in die du wechseln könntest.
 ```
 site:de.indeed.com "[YOUR_ADJACENT_TITLE_1]" [YOUR_KEY_SKILL] [YOUR_CITY]
 site:de.indeed.com "[YOUR_ADJACENT_TITLE_2]" [YOUR_KEY_SKILL] [YOUR_CITY]
+site:[YOUR_JOB_BOARD] "[YOUR_ADJACENT_TITLE_1]" [YOUR_KEY_SKILL] [YOUR_CITY]
 ```
+<!-- optional: weitere Jobbörse aus /setup, z. B. interamt.de; Zeile löschen, wenn keine -->
 
 ### Priority 4: Broader Technical / Consulting
 <!-- Deutsch: breites Netz für Kultur, Forschung und Bildung -->
@@ -133,7 +139,9 @@ site:de.indeed.com "Wissenschaftsmanagement" [YOUR_CITY]
 site:stepstone.de "[YOUR_KEY_SKILL]" [YOUR_CITY]
 site:linkedin.com/jobs "[YOUR_KEY_SKILL]" [YOUR_CITY]
 site:de.indeed.com "[YOUR_KEY_SKILL]" [YOUR_DOMAIN] [YOUR_CITY]
+site:[YOUR_JOB_BOARD] "[YOUR_KEY_SKILL]" [YOUR_CITY]
 ```
+<!-- optional: weitere Jobbörse aus /setup, z. B. interamt.de; Zeile löschen, wenn keine -->
 <!-- Beispiel für das Fachgebiet: Kultur, Museum, Hochschule -->
 
 ## Location Filter
