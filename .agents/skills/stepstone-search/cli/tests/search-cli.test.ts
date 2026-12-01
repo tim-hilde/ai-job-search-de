@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseJSON, runSearchFixture } from "./helpers.ts";
+import { parseJSON, runFixture, runSearchFixture } from "./helpers.ts";
 
 interface SearchOutput {
   meta: { count: number; page: number };
@@ -21,6 +21,15 @@ test("search makes one path-only request and returns the contract shape", async 
   for (const r of out.results) for (const f of FIELDS) expect(r).toHaveProperty(f);
   expect(out.results[0].id).toBe("13688027");
   expect(result.stderr).toBe("");
+});
+
+test("a page with only semantic fallback items is count 0 and total 0, exit 0", async () => {
+  const { result, requests } = await runFixture(["search", "-q", "xqzvbnmwqq", "-l", "berlin"], "search-no-match.html");
+  expect(requests[0].pathname).toBe("/jobs/xqzvbnmwqq/in-berlin");
+  const out = parseJSON<SearchOutput & { meta: { total: number } }>(result);
+  expect(out.meta.count).toBe(0);
+  expect(out.meta.total).toBe(0);
+  expect(out.results).toEqual([]);
 });
 
 test("--limit caps the results client-side", async () => {

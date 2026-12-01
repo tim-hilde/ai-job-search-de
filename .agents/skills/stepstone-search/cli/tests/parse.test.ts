@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ParseError, filterByAge, parseSearchState, type JobCard } from "../src/helpers.ts";
 
 const html = await Bun.file(join(import.meta.dir, "fixtures/search-kulturmanagement-berlin.html")).text();
+const semanticHtml = await Bun.file(join(import.meta.dir, "fixtures/search-no-match.html")).text();
 
 test("fixture yields three cards and the portal's own total", () => {
   const { total, items } = parseSearchState(html);
@@ -47,7 +48,7 @@ function pageWith(state: unknown): string {
 test("relative urls resolve against stepstone.de and tracking parameters are dropped", () => {
   const page = pageWith({
     searchResults: {
-      items: [{ id: 1, title: "A", url: "/stellenangebote--A--1-inline.html?rltr=1_1&utm_source=x#top" }],
+      items: [{ section: "main", id: 1, title: "A", url: "/stellenangebote--A--1-inline.html?rltr=1_1&utm_source=x#top" }],
       resultFilterInfo: { numberOfResults: 1 },
     },
   });
@@ -57,7 +58,7 @@ test("relative urls resolve against stepstone.de and tracking parameters are dro
 test("missing optional fields become null and workFromHome maps to remote", () => {
   const page = pageWith({
     searchResults: {
-      items: [{ id: 7, title: "B", url: "/stellenangebote--B--7-inline.html", workFromHome: true }],
+      items: [{ section: "main", id: 7, title: "B", url: "/stellenangebote--B--7-inline.html", workFromHome: true }],
       resultFilterInfo: {},
     },
   });
@@ -69,7 +70,7 @@ test("missing optional fields become null and workFromHome maps to remote", () =
 test("a card without id or title is skipped without breaking the others", () => {
   const page = pageWith({
     searchResults: {
-      items: [{ title: "no id" }, { id: 2, title: "ok", url: "/stellenangebote--ok--2-inline.html" }],
+      items: [{ title: "no id" }, { section: "main", id: 2, title: "ok", url: "/stellenangebote--ok--2-inline.html" }],
       resultFilterInfo: { numberOfResults: 2 },
     },
   });
@@ -79,7 +80,7 @@ test("a card without id or title is skipped without breaking the others", () => 
 test("braces and quotes inside strings do not end the state object early", () => {
   const page = pageWith({
     searchResults: {
-      items: [{ id: 3, title: 'Dev } "x" {', url: "/stellenangebote--d--3-inline.html" }],
+      items: [{ section: "main", id: 3, title: 'Dev } "x" {', url: "/stellenangebote--d--3-inline.html" }],
       resultFilterInfo: { numberOfResults: 1 },
     },
   });
@@ -91,6 +92,35 @@ test("a sibling state blob that is not JSON is ignored", () => {
     'window.__PRELOADED_STATE__["app-searchBar"] = {"a": undefined};\n' +
     pageWith({ searchResults: { items: [], resultFilterInfo: { numberOfResults: 0 } } });
   expect(parseSearchState(page)).toEqual({ total: 0, items: [] });
+});
+
+test("only main items are matches; the semantic fallback is dropped", () => {
+  const item = (id: number, section: string) => ({
+    section, id, title: "T" + id, url: "/stellenangebote--t--" + id + "-inline.html",
+  });
+  const mixed = pageWith({
+    searchResults: {
+      items: [item(1, "main"), item(2, "semantic"), item(3, "main")],
+      resultFilterInfo: { numberOfResults: 40 },
+    },
+  });
+  expect(parseSearchState(mixed)).toMatchObject({ total: 40, items: [{ id: "1" }, { id: "3" }] });
+});
+
+test("a page of only semantic items is zero matches with total 0", () => {
+  const { total, items } = parseSearchState(semanticHtml);
+  expect(items).toEqual([]);
+  expect(total).toBe(0);
+});
+
+test("items without any section marker are a ParseError, not zero matches", () => {
+  const page = pageWith({
+    searchResults: {
+      items: [{ id: 5, title: "x", url: "/stellenangebote--x--5-inline.html" }],
+      resultFilterInfo: { numberOfResults: 1 },
+    },
+  });
+  expect(() => parseSearchState(page)).toThrow(ParseError);
 });
 
 test("a response without the result state is a ParseError, not an empty result", () => {
@@ -105,7 +135,7 @@ test("a response without the result state is a ParseError, not an empty result",
 test("zero-width characters in the source are stripped from card fields", () => {
   const page = pageWith({
     searchResults: {
-      items: [{ id: 4, title: "Kura\u200Bto\u200Cr\uFEFFin", companyName: "Mu\u2060seum", url: "/stellenangebote--k--4-inline.html" }],
+      items: [{ section: "main", id: 4, title: "Kura\u200Bto\u200Cr\uFEFFin", companyName: "Mu\u2060seum", url: "/stellenangebote--k--4-inline.html" }],
       resultFilterInfo: { numberOfResults: 1 },
     },
   });

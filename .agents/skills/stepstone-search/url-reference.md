@@ -45,7 +45,7 @@ Other `__PRELOADED_STATE__` blobs on the page are not valid JSON (`undefined` li
 | Path in the object | Meaning |
 |--------------------|---------|
 | `searchResults.items[]` | the 25 hits of page 1 |
-| `searchResults.resultFilterInfo.numberOfResults` | total hits (`meta.total`) |
+| `searchResults.resultFilterInfo.numberOfResults` | total hits (`meta.total`); reported as 0 when no item is `main` |
 
 Item fields used:
 
@@ -59,6 +59,8 @@ Item fields used:
 | `url` | `url` | made absolute, query (`?rltr=...`) and fragment dropped |
 | `textSnippet` | `snippet` | |
 | `workFromHome` | `remote` | boolean, otherwise `null` (always `null` in the pages seen) |
+
+Each item has `section`: `main` for real matches, `semantic` for unrelated fallback postings. A nonsense term (`/jobs/xqzvbnmwqq/in-berlin`, checked live by the controller) returns 200 with 25 `semantic` items and `numberOfResults: 100`; the CLI keeps only `main` items, so that search is `count: 0`. Items without any `section` key are a `PARSE_ERROR` (layout changed).
 
 `salary` and the other keys are not used. A page without this object (bot wall, consent page, markup change) is a `PARSE_ERROR`.
 

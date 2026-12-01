@@ -297,9 +297,15 @@ export function parseSearchState(html: string): { total: number | null; items: J
   const rawItems = state?.searchResults?.items
   if (!Array.isArray(rawItems)) throw new ParseError("StepStone result state has no searchResults.items")
   const total = state.searchResults.resultFilterInfo?.numberOfResults
+  // StepStone never renders an empty page: without a match it pads the list with
+  // unrelated "semantic" fallback postings and still reports a total. Only
+  // "main" items are matches. Items without any section key mean the layout changed.
+  const hasSection = rawItems.some((r) => typeof r?.section === "string")
+  if (rawItems.length > 0 && !hasSection) throw new ParseError("StepStone result items carry no section marker (page layout changed?)")
+  const matches = rawItems.filter((r) => r?.section === "main")
   return {
-    total: typeof total === "number" ? total : null,
-    items: rawItems.map(toCard).filter((c): c is JobCard => c !== null),
+    total: matches.length === 0 ? 0 : typeof total === "number" ? total : null,
+    items: matches.map(toCard).filter((c): c is JobCard => c !== null),
   }
 }
 

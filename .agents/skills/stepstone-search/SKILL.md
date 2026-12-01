@@ -108,6 +108,7 @@ Codes: `MISSING_QUERY`, `BAD_ARG`, `UNKNOWN_FLAG`, `PAGE_UNSUPPORTED`, `PARSE_ER
 
 ## Notes
 
+- StepStone never shows an empty page: with no match it pads the list with unrelated `"section": "semantic"` fallback postings. Only `"main"` items are returned, so a search without a match gives `count: 0` and `meta.total: 0` (exit 0).
 - A 200 response without result data (bot wall, consent page, changed markup) is a `PARSE_ERROR`, never an empty result.
 - Result `url`s are shortened to the path (no `?rltr=...` tracking), so the same posting always has the same URL.
 - `location` is StepStone's own text and can list several cities (`bundesweit, Berlin, Köln`).
