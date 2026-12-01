@@ -1,5 +1,5 @@
 import {
-  ParseError,
+  errorCode,
   filterByAge,
   htmlFetch,
   parseSearchState,
@@ -71,7 +71,7 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
     }
     return 0
   } catch (e) {
-    writeError(e instanceof Error ? e.message : String(e), e instanceof ParseError ? "PARSE_ERROR" : "SEARCH_FAILED")
+    writeError(e instanceof Error ? e.message : String(e), errorCode(e, "SEARCH_FAILED"))
     return 1
   }
 }

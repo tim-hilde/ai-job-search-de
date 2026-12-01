@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { parseJSON, runCLI, runFixture } from "./helpers.ts";
+import { parseJSON, runCLI, runFixture, runServed } from "./helpers.ts";
+
+process.env.STEPSTONE_CLI_BACKOFF_MS = "1";
 
 const PATH =
   "/stellenangebote--Manager-Managementberatung-Bundesverwaltung-Foerderwesen-m-w-d-bundesweit-Berlin-Frankfurt-Hamburg-Koeln-Leipzig-Muenchen-Sopra-Steria-Next--13688027-inline.html";
@@ -75,4 +77,22 @@ test("detail without an argument is NO_ID", async () => {
   const result = await runCLI(["detail"]);
   expect(result.exitCode).toBe(1);
   expect(JSON.parse(result.stderr).code).toBe("NO_ID");
+});
+
+test("a 302 on detail is UNEXPECTED_REDIRECT and the Location is never requested", async () => {
+  const { result, requests } = await runServed(["detail", URL_WITH_TRACKING], {
+    body: "",
+    status: 302,
+    headers: { Location: "/somewhere?foo=1" },
+  });
+  expect(result.exitCode).toBe(1);
+  expect(JSON.parse(result.stderr).code).toBe("UNEXPECTED_REDIRECT");
+  expect(requests.length).toBe(1);
+});
+
+test("a persistent 429 on detail ends as RATE_LIMITED", async () => {
+  const { result, requests } = await runServed(["detail", URL_WITH_TRACKING], { body: "slow down", status: 429 });
+  expect(result.exitCode).toBe(1);
+  expect(JSON.parse(result.stderr).code).toBe("RATE_LIMITED");
+  expect(requests.length).toBe(7);
 });

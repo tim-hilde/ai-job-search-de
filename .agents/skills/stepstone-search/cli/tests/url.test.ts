@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { searchUrl, slugify } from "../src/helpers.ts";
+import { RobotsDisallowedError, searchUrl, slugify } from "../src/helpers.ts";
 
 test("two-word term and city become path segments", () => {
   expect(searchUrl("wissenschaftlicher Mitarbeiter", "Berlin")).toBe(
@@ -35,4 +35,23 @@ test("no search URL contains a query string", () => {
 
 test("a term with no letters or digits is rejected", () => {
   expect(() => searchUrl("???")).toThrow();
+});
+
+test("paths robots.txt disallows are never built", () => {
+  for (const [q, l] of [
+    ["Teilzeit", "Berlin"],
+    ["Teilzeit", undefined],
+    ["Vollzeit", "Köln"],
+    ["Home Office", undefined],
+    ["application", undefined],
+  ] as const) {
+    expect(() => searchUrl(q, l)).toThrow(RobotsDisallowedError);
+  }
+});
+
+test("a blocked word inside a longer term is allowed", () => {
+  expect(searchUrl("Kulturmanagement Teilzeit", "Berlin")).toBe(
+    "https://www.stepstone.de/jobs/kulturmanagement-teilzeit/in-berlin",
+  );
+  expect(searchUrl("Kulturmanagement")).toBe("https://www.stepstone.de/jobs/kulturmanagement");
 });

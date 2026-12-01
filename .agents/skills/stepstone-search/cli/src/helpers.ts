@@ -17,10 +17,36 @@ export function writeError(error: string, code: string): void {
   process.stderr.write(JSON.stringify({ error, code }) + "\n")
 }
 
-/** Fetch HTML with exponential backoff on 429/5xx. Returns "" on a 404. */
+/** A failure with a stable error code for the CLI's stderr JSON. */
+export class CliError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+  ) {
+    super(message)
+    this.name = "CliError"
+  }
+}
+
+export class RobotsDisallowedError extends CliError {
+  constructor(message: string) {
+    super(message, "ROBOTS_DISALLOWED")
+    this.name = "RobotsDisallowedError"
+  }
+}
+
+/** Exit code for a thrown error: its own code if it has one, else the command's fallback. */
+export function errorCode(e: unknown, fallback: string): string {
+  if (e instanceof CliError) return e.code
+  return e instanceof ParseError ? "PARSE_ERROR" : fallback
+}
+
+/** Fetch HTML with exponential backoff on 429/5xx. Returns "" on a 404. Redirects are never followed. */
 export async function htmlFetch(url: string): Promise<string> {
   const maxRetries = 6
-  let delay = 500
+  // STEPSTONE_CLI_BACKOFF_MS exists so tests do not wait out the real backoff.
+  const base = Number(process.env.STEPSTONE_CLI_BACKOFF_MS) > 0 ? Number(process.env.STEPSTONE_CLI_BACKOFF_MS) : 500
+  let delay = base
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const response = await fetch(url, {
       headers: {
@@ -28,16 +54,23 @@ export async function htmlFetch(url: string): Promise<string> {
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "de-DE,de;q=0.9,en;q=0.5",
       },
-      redirect: "follow",
+      redirect: "manual",
       signal: AbortSignal.timeout(15000),
     })
+    if (response.status >= 300 && response.status < 400) {
+      throw new CliError(
+        `StepStone answered ${response.status} for ${url}; redirects are not followed`,
+        "UNEXPECTED_REDIRECT",
+      )
+    }
     if (response.status === 429 || response.status >= 500) {
       if (attempt === maxRetries) {
-        throw new Error(`Request failed: ${response.status} ${response.statusText}`)
+        const message = `Request failed: ${response.status} ${response.statusText}`
+        throw response.status === 429 ? new CliError(message, "RATE_LIMITED") : new Error(message)
       }
-      const jitter = Math.floor(Math.random() * 500)
+      const jitter = Math.floor(Math.random() * base)
       await new Promise((r) => setTimeout(r, delay + jitter))
-      delay = Math.min(delay * 2, 8000)
+      delay = Math.min(delay * 2, base * 16)
       continue
     }
     if (response.status === 404) return ""
@@ -75,6 +108,8 @@ export function slugify(term: string): string {
     .replace(/^-+|-+$/g, "")
 }
 
+const DISALLOWED_PATH_START = /^\/jobs\/(?:teilzeit|vollzeit|home-office)(?:\/|$)/
+
 /**
  * Path-form search URL, never with a query string: robots.txt disallows
  * /jobs/*?* for every user agent.
@@ -82,13 +117,22 @@ export function slugify(term: string): string {
 export function searchUrl(query: string, location?: string): string {
   const term = slugify(query)
   if (!term) throw new Error("the search term has no letters or digits")
-  let url = `${BASE_URL}/jobs/${encodeURIComponent(term)}`
+  let path = `/jobs/${term}`
   if (location !== undefined) {
     const place = slugify(location)
     if (!place) throw new Error("the location has no letters or digits")
-    url += `/in-${encodeURIComponent(place)}`
+    path += `/in-${place}`
   }
-  return url
+  if (
+    DISALLOWED_PATH_START.test(path) ||
+    path.includes("/application/") ||
+    path.endsWith("/application")
+  ) {
+    throw new RobotsDisallowedError(
+      "StepStone's robots.txt disallows this search path; drop the words teilzeit, vollzeit, home office and application from the query (search e.g. \"Kulturmanagement\" and read the employment type in the posting)",
+    )
+  }
+  return BASE_URL + path.split("/").map(encodeURIComponent).join("/")
 }
 
 /**

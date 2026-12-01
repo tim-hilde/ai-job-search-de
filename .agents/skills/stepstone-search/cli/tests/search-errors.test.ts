@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { runCLI, runServed, runSearchFixture } from "./helpers.ts";
 
+process.env.STEPSTONE_CLI_BACKOFF_MS = "1";
+
 function errorOf(stderr: string): { error: string; code: string } {
   return JSON.parse(stderr);
 }
@@ -74,4 +76,45 @@ test("a term without letters or digits is BAD_ARG", async () => {
   const result = await runCLI(["search", "-q", "???"]);
   expect(result.exitCode).toBe(1);
   expect(errorOf(result.stderr).code).toBe("BAD_ARG");
+});
+
+test("a 302 on search is UNEXPECTED_REDIRECT and the Location is never requested", async () => {
+  const { result, requests } = await runServed(["search", "-q", "kulturmanagement"], {
+    body: "",
+    status: 302,
+    headers: { Location: "/jobs/x?foo=1" },
+  });
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(errorOf(result.stderr).code).toBe("UNEXPECTED_REDIRECT");
+  expect(requests.length).toBe(1);
+});
+
+test("robots-disallowed search paths are refused before any request", async () => {
+  for (const args of [
+    ["-q", "Teilzeit", "-l", "Berlin"],
+    ["-q", "Teilzeit"],
+    ["-q", "Home Office"],
+    ["-q", "Vollzeit"],
+    ["-q", "application"],
+  ]) {
+    const { result, requests } = await runSearchFixture(["search", ...args]);
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(errorOf(result.stderr).code).toBe("ROBOTS_DISALLOWED");
+    expect(requests.length).toBe(0);
+  }
+});
+
+test("a search that merely contains a blocked word is still allowed", async () => {
+  const { result, requests } = await runSearchFixture(["search", "-q", "Kulturmanagement Teilzeit", "-l", "Berlin"]);
+  expect(result.exitCode).toBe(0);
+  expect(requests.length).toBe(1);
+});
+
+test("a persistent 429 on search ends as RATE_LIMITED", async () => {
+  const { result, requests } = await runServed(["search", "-q", "kulturmanagement"], { body: "slow down", status: 429 });
+  expect(result.exitCode).toBe(1);
+  expect(errorOf(result.stderr).code).toBe("RATE_LIMITED");
+  expect(requests.length).toBe(7);
 });

@@ -17,6 +17,7 @@ export async function runCLI(args: string[], preload = NO_NETWORK): Promise<CLIR
   const proc = Bun.spawn(["bun", "run", "--preload", preload, CLI_PATH, ...args], {
     stdout: "pipe",
     stderr: "pipe",
+    env: { ...process.env },
   });
 
   const [stdout, stderr, exitCode] = await Promise.all([
@@ -31,6 +32,7 @@ export async function runCLI(args: string[], preload = NO_NETWORK): Promise<CLIR
 export interface ServedResponse {
   body: string;
   status?: number;
+  headers?: Record<string, string>;
 }
 
 /**
@@ -49,7 +51,7 @@ export async function runServed(
       requests.push(new URL(request.url));
       return new Response(response.body, {
         status: response.status ?? 200,
-        headers: { "Content-Type": "text/html; charset=utf-8" },
+        headers: { "Content-Type": "text/html; charset=utf-8", ...response.headers },
       });
     },
   });

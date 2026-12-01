@@ -14,6 +14,10 @@ Disallowed and relevant: `/jobs/*?*` and `/*?*` (any query string), `/jobs/vollz
 Not disallowed: `/jobs/<term>`, `/jobs/<term>/in-<place>` and `/stellenangebote--...-inline.html`
 (without query). So the CLI requests paths only.
 
+The CLI refuses (`ROBOTS_DISALLOWED`, no request) any built path that starts with `/jobs/teilzeit`, `/jobs/vollzeit` or `/jobs/home-office` (alone or followed by `/`), contains `/application/` or ends with `/application`. In practice that means a query that is only `Teilzeit`, `Vollzeit`, `Home Office` or `application`; `Kulturmanagement Teilzeit` becomes `/jobs/kulturmanagement-teilzeit`, which is not blocked. Search `Kulturmanagement` and read the employment type in the posting instead.
+
+Search and detail requests use `redirect: "manual"`: any 3xx is `UNEXPECTED_REDIRECT` and the `Location` is never requested. A 429 that outlasts the retries is `RATE_LIMITED`.
+
 ## Search
 
 ```

@@ -1,4 +1,4 @@
-import { ParseError, htmlFetch, parseJobDetail, parsePostingUrl, stripInvisible, writeError } from "../helpers.js"
+import { errorCode, htmlFetch, parseJobDetail, parsePostingUrl, stripInvisible, writeError } from "../helpers.js"
 
 export interface DetailOpts {
   id: string
@@ -37,7 +37,7 @@ export async function runDetail(opts: DetailOpts): Promise<number> {
     }
     return 0
   } catch (e) {
-    writeError(e instanceof Error ? e.message : String(e), e instanceof ParseError ? "PARSE_ERROR" : "DETAIL_FAILED")
+    writeError(e instanceof Error ? e.message : String(e), errorCode(e, "DETAIL_FAILED"))
     return 1
   }
 }
