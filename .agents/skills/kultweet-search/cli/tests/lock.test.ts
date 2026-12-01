@@ -52,6 +52,25 @@ describe("searches are serialized across processes", () => {
     }
   });
 
+  test("a fresh lock held by a dead process is removed at once", async () => {
+    const dir = stateDir();
+    const fixture = startFixture();
+    try {
+      const dead = Bun.spawn(["true"]);
+      await dead.exited;
+      const lock = join(dir, "kultweet-cli.lock");
+      writeFileSync(lock, String(dead.pid));
+      const started = Date.now();
+      const result = await runCLI(["search", "-q", "museum"], fixture.preload, env(dir));
+      expect(parseJSON<{ meta: { count: number } }>(result).meta.count).toBe(3);
+      expect(Date.now() - started).toBeLessThan(5000);
+      expect(existsSync(lock)).toBe(false);
+    } finally {
+      fixture.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   test("the lock file is gone after a run that ends in an error", async () => {
     const dir = stateDir();
     const fixture = startFixture({ robots: { body: "User-agent: *\nDisallow: /\n" } });

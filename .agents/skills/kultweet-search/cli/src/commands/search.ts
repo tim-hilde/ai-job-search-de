@@ -64,7 +64,7 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
         "PARSE_ERROR",
       )
     }
-    if (opts.limit !== undefined && opts.limit >= 0) cards = cards.slice(0, opts.limit)
+    if (opts.limit !== undefined) cards = cards.slice(0, opts.limit)
 
     if (opts.format === "table") {
       process.stdout.write(renderTable(cards) + "\n")
