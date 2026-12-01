@@ -1,0 +1,67 @@
+import { expect, test } from "bun:test";
+import { runCLI, runServed, runSearchFixture } from "./helpers.ts";
+
+function errorOf(stderr: string): { error: string; code: string } {
+  return JSON.parse(stderr);
+}
+
+test("--page above 1 is refused before any request", async () => {
+  const { result, requests } = await runSearchFixture(["search", "-q", "kulturmanagement", "--page", "2"]);
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(errorOf(result.stderr).code).toBe("PAGE_UNSUPPORTED");
+  expect(requests.length).toBe(0);
+});
+
+test("missing -q is MISSING_QUERY", async () => {
+  const result = await runCLI(["search", "-l", "berlin"]);
+  expect(result.exitCode).toBe(1);
+  expect(errorOf(result.stderr).code).toBe("MISSING_QUERY");
+});
+
+test("empty -q value is MISSING_QUERY", async () => {
+  const result = await runCLI(["search", "-q", ""]);
+  expect(result.exitCode).toBe(1);
+  expect(errorOf(result.stderr).code).toBe("MISSING_QUERY");
+});
+
+test("a 200 page without result state is PARSE_ERROR, never count 0", async () => {
+  const { result, requests } = await runServed(["search", "-q", "kulturmanagement"], {
+    body: "<html><body>Access Denied</body></html>",
+  });
+  expect(requests.length).toBe(1);
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(errorOf(result.stderr).code).toBe("PARSE_ERROR");
+});
+
+test("a 404 is reported as PARSE_ERROR too, not as an empty result", async () => {
+  const { result } = await runServed(["search", "-q", "kulturmanagement"], { body: "nope", status: 404 });
+  expect(result.exitCode).toBe(1);
+  expect(errorOf(result.stderr).code).toBe("PARSE_ERROR");
+});
+
+test("an unknown flag exits 1 with a JSON error", async () => {
+  const result = await runCLI(["search", "-q", "kulturmanagement", "--bogus", "x"]);
+  expect(result.exitCode).toBe(1);
+  expect(errorOf(result.stderr).code).toBe("UNKNOWN_FLAG");
+});
+
+test("a bad --format, --jobage, --limit and unknown command exit 1", async () => {
+  for (const [args, code] of [
+    [["search", "-q", "x", "--format", "xml"], "BAD_ARG"],
+    [["search", "-q", "x", "--jobage", "0"], "BAD_ARG"],
+    [["search", "-q", "x", "--limit", "abc"], "BAD_ARG"],
+    [["nope"], "BAD_CMD"],
+  ] as const) {
+    const result = await runCLI([...args]);
+    expect(result.exitCode).toBe(1);
+    expect(errorOf(result.stderr).code).toBe(code);
+  }
+});
+
+test("a term without letters or digits is BAD_ARG", async () => {
+  const result = await runCLI(["search", "-q", "???"]);
+  expect(result.exitCode).toBe(1);
+  expect(errorOf(result.stderr).code).toBe("BAD_ARG");
+});
