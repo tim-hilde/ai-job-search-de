@@ -382,9 +382,16 @@ export function parseSearchState(html: string): { total: number | null; items: J
     throw new ParseError("StepStone result items carry no section marker (page layout changed?)")
   }
   const matches = rawItems.filter((r) => r?.section === "main")
+  if (matches.length === 0 && rawItems.some((r) => typeof r?.section === "string" && r.section !== "semantic")) {
+    throw new ParseError("StepStone result items have no main section (page layout changed?)")
+  }
+  const cards = matches.map(toCard).filter((c): c is JobCard => c !== null)
+  if (matches.length > 0 && cards.length === 0) {
+    throw new ParseError("StepStone main items could not be read (page layout changed?)")
+  }
   return {
     total: matches.length === 0 ? 0 : typeof total === "number" ? total : null,
-    items: matches.map(toCard).filter((c): c is JobCard => c !== null),
+    items: cards,
   }
 }
 

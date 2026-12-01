@@ -66,7 +66,7 @@ Item fields used:
 | `textSnippet` | `snippet` | |
 | `workFromHome` | `remote` | boolean, otherwise `null` (always `null` in the pages seen) |
 
-Each item has `section`: `main` for real matches, `semantic` for unrelated fallback postings. A nonsense term (`/jobs/xqzvbnmwqq/in-berlin`, checked live by the controller) returns 200 with 25 `semantic` items and `numberOfResults: 100`; the CLI keeps only `main` items, so that search is `count: 0`. An empty `items` list, or items without any `section` key, are a `PARSE_ERROR` (layout changed). Items whose `url` is not on a stepstone.de host are skipped.
+Each item has `section`: `main` for real matches, `semantic` for unrelated fallback postings. A nonsense term (`/jobs/xqzvbnmwqq/in-berlin`, checked live by the controller) returns 200 with 25 `semantic` items and `numberOfResults: 100`; the CLI keeps only `main` items, so that search is `count: 0`. An empty `items` list, or items without any `section` key, are a `PARSE_ERROR` (layout changed). Items whose `url` is not on a stepstone.de host are skipped; `main` items that yield no card, or items with a section other than `main`/`semantic` and no `main`, are a `PARSE_ERROR` (never 0 hits).
 
 `salary` and the other keys are not used. A page without this object (bot wall, consent page, markup change) is a `PARSE_ERROR`.
 

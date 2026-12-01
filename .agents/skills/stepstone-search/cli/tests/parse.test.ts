@@ -77,6 +77,39 @@ test("a card without id or title is skipped without breaking the others", () => 
   expect(parseSearchState(page).items.map((i) => i.id)).toEqual(["2"]);
 });
 
+test("main items that all lose their url field are a ParseError, not 0 hits", () => {
+  const page = pageWith({
+    searchResults: {
+      items: [{ section: "main", id: 1, title: "A", link: "/stellenangebote--A--1-inline.html" }],
+      resultFilterInfo: { numberOfResults: 524 },
+    },
+  });
+  expect(() => parseSearchState(page)).toThrow(ParseError);
+});
+
+test("a renamed section value is a ParseError, not 0 hits", () => {
+  const page = pageWith({
+    searchResults: {
+      items: [{ section: "primary", id: 1, title: "A", url: "/stellenangebote--A--1-inline.html" }],
+      resultFilterInfo: { numberOfResults: 524 },
+    },
+  });
+  expect(() => parseSearchState(page)).toThrow(ParseError);
+});
+
+test("main items that partly fail to parse keep the good ones", () => {
+  const page = pageWith({
+    searchResults: {
+      items: [
+        { section: "main", id: 1, title: "A", link: "/x" },
+        { section: "main", id: 2, title: "B", url: "/stellenangebote--B--2-inline.html" },
+      ],
+      resultFilterInfo: { numberOfResults: 2 },
+    },
+  });
+  expect(parseSearchState(page).items.map((i) => i.id)).toEqual(["2"]);
+});
+
 test("braces and quotes inside strings do not end the state object early", () => {
   const page = pageWith({
     searchResults: {

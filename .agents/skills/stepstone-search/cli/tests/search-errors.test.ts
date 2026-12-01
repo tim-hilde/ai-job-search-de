@@ -54,6 +54,21 @@ test("a page with an empty items list is PARSE_ERROR, not count 0", async () => 
   expect(errorOf(result.stderr).code).toBe("PARSE_ERROR");
 });
 
+test("a renamed section value is PARSE_ERROR with exit 1", async () => {
+  const state = JSON.stringify({
+    searchResults: {
+      items: [{ section: "primary", id: 1, title: "A", url: "/stellenangebote--A--1-inline.html" }],
+      resultFilterInfo: { numberOfResults: 524 },
+    },
+  });
+  const { result } = await runServed(["search", "-q", "kulturmanagement"], {
+    body: `<script>window.__PRELOADED_STATE__["app-unifiedResultlist"] = ${state};</script>`,
+  });
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(errorOf(result.stderr).code).toBe("PARSE_ERROR");
+});
+
 test("an unknown flag exits 1 with a JSON error", async () => {
   const result = await runCLI(["search", "-q", "kulturmanagement", "--bogus", "x"]);
   expect(result.exitCode).toBe(1);
