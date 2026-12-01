@@ -23,6 +23,17 @@ describe("robotsAllows rules", () => {
     expect(robotsAllows(FIXTURE + "\nUser-agent: kultweet-cli\nDisallow: /jobs.php\n", AGENT_TOKEN, "/jobs.php")).toBe(false);
   });
 
+  test("a group whose user-agent contains kultweet-cli blocks it", () => {
+    expect(robotsAllows(FIXTURE + "\nUser-agent: kultweet-cli/1.0\nDisallow: /jobs.php\n", AGENT_TOKEN, "/jobs.php")).toBe(false);
+    expect(
+      robotsAllows(FIXTURE + "\nUser-agent: Mozilla/5.0 (compatible; kultweet-cli/1.0)\nDisallow: /\n", AGENT_TOKEN, "/jobs.php"),
+    ).toBe(false);
+  });
+
+  test("a group named only kultweet does not apply", () => {
+    expect(robotsAllows(FIXTURE + "\nUser-agent: kultweet\nDisallow: /\n", AGENT_TOKEN, "/jobs.php")).toBe(true);
+  });
+
   test("a group naming kultweet-cli does not hide a blocking * group", () => {
     const text = "User-agent: kultweet-cli\nAllow: /\n\nUser-agent: *\nDisallow: /jobs\n";
     expect(robotsAllows(text, AGENT_TOKEN, "/jobs.php")).toBe(false);

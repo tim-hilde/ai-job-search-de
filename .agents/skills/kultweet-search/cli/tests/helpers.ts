@@ -12,10 +12,16 @@ export interface CLIResult {
   exitCode: number;
 }
 
-export async function runCLI(args: string[], preload = NO_NETWORK): Promise<CLIResult> {
+export async function runCLI(
+  args: string[],
+  preload = NO_NETWORK,
+  env: Record<string, string> = {},
+): Promise<CLIResult> {
+  const stateDir = mkdtempSync(join(tmpdir(), "kultweet-state-"));
   const proc = Bun.spawn(["bun", "run", "--preload", preload, CLI_PATH, ...args], {
     stdout: "pipe",
     stderr: "pipe",
+    env: { ...process.env, KULTWEET_CLI_STATE_DIR: stateDir, KULTWEET_CLI_MIN_GAP_MS: "0", ...env },
   });
 
   const [stdout, stderr, exitCode] = await Promise.all([
@@ -24,6 +30,7 @@ export async function runCLI(args: string[], preload = NO_NETWORK): Promise<CLIR
     proc.exited,
   ]);
 
+  rmSync(stateDir, { recursive: true, force: true });
   return { stdout: stdout.trim(), stderr: stderr.trim(), exitCode };
 }
 
@@ -39,17 +46,22 @@ export interface FixtureServer {
   jobs?: FixtureResponse;
 }
 
+export interface Fixture {
+  preload: string;
+  urls: URL[];
+  times: number[];
+  close(): void;
+}
+
 /**
- * Run the real CLI against a loopback server that serves only /robots.txt and
- * /jobs.php. The child's fetch is redirected from https://www.kultweet.de to the
- * server; any other path or origin throws, so a stray request fails the test.
- * `requests` lists the paths the server received, in order.
+ * A loopback server that serves only /robots.txt and /jobs.php, and a preload
+ * that redirects a child's fetch from https://www.kultweet.de to it; any other
+ * path or origin throws, so a stray request fails the test. `urls` lists the
+ * requests the server received, in order, `times` their arrival times.
  */
-export async function runSearchFixture(
-  args: string[],
-  served: FixtureServer = {},
-): Promise<{ result: CLIResult; requests: string[]; urls: URL[] }> {
+export function startFixture(served: FixtureServer = {}): Fixture {
   const urls: URL[] = [];
+  const times: number[] = [];
   const robots = served.robots ?? {};
   const jobs = served.jobs ?? {};
   const server = Bun.serve({
@@ -58,6 +70,7 @@ export async function runSearchFixture(
     async fetch(request) {
       const url = new URL(request.url);
       urls.push(url);
+      times.push(Date.now());
       const reply = url.pathname === "/robots.txt" ? robots : jobs;
       const file = url.pathname === "/robots.txt" ? "robots.txt" : "jobs.html";
       const body = reply.body ?? (await Bun.file(join(FIXTURES, file)).text());
@@ -82,12 +95,28 @@ export async function runSearchFixture(
       return originalFetch(${JSON.stringify(server.url.origin)} + url.pathname + url.search, init);
     };
   `);
+  return {
+    preload,
+    urls,
+    times,
+    close() {
+      server.stop(true);
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+/** Run the real CLI once against a fixture server. `requests` lists the paths the server received, in order. */
+export async function runSearchFixture(
+  args: string[],
+  served: FixtureServer = {},
+): Promise<{ result: CLIResult; requests: string[]; urls: URL[] }> {
+  const fixture = startFixture(served);
   try {
-    const result = await runCLI(args, preload);
-    return { result, requests: urls.map((u) => u.pathname), urls };
+    const result = await runCLI(args, fixture.preload);
+    return { result, requests: fixture.urls.map((u) => u.pathname), urls: fixture.urls };
   } finally {
-    server.stop(true);
-    rmSync(dir, { recursive: true, force: true });
+    fixture.close();
   }
 }
 

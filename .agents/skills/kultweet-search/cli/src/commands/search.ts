@@ -8,6 +8,7 @@ import {
   searchUrl,
   stripInvisible,
   writeError,
+  withSearchLock,
   type JobCard,
 } from "../helpers.js"
 
@@ -49,8 +50,10 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
       )
     }
     const url = searchUrl({ query: opts.query, location: opts.location, jobage: opts.jobage })
-    await checkRobots(requestTarget(url))
-    const html = await htmlFetch(url)
+    const html = await withSearchLock(async () => {
+      await checkRobots(requestTarget(url))
+      return htmlFetch(url)
+    })
     const total = parseTotal(html)
     let cards = stripInvisible(parseJobCards(html))
     if (cards.length === 0 && (total === null || total > 0)) {

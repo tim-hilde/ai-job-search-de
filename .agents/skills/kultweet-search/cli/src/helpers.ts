@@ -4,6 +4,10 @@
 // stops if it is unreadable or forbids the path. Only the first result page is
 // read; nothing the page links to is ever requested.
 
+import { closeSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
 export const BASE_URL = "https://www.kultweet.de"
 export const USER_AGENT = "Mozilla/5.0 (compatible; kultweet-cli/1.0)"
 export const AGENT_TOKEN = "kultweet-cli"
@@ -159,19 +163,22 @@ function longest(matches: Iterable<[boolean, number]>): [boolean, number] {
 }
 
 function groupAllows(groups: Map<string, Rule[][]>, agent: string, path: string): boolean {
-  let records = groups.get(agent.toLowerCase())
-  if (!records?.some((r) => r.length > 0)) records = groups.get("*") ?? []
+  const records = groups.get(agent) ?? []
   return longest(records.map((rules) => longest(rules.map(([a, p]) => [a, robotsMatch(p, path)] as [boolean, number])))).at(0) as boolean
 }
 
 /**
- * Blocked if the group of the token or the `*` group blocks the path. That is
- * more cautious than RFC 9309 (the token's group would replace `*`) and
- * follows tools/robots_check.py on purpose.
+ * Blocked if any group naming this CLI or the `*` group blocks the path. A
+ * group names the CLI when one of its user-agent values contains the token, so
+ * the full product string ("kultweet-cli/1.0") counts. That is more cautious
+ * than RFC 9309 (the token's group would replace `*`) and follows
+ * tools/robots_check.py on purpose.
  */
 export function robotsAllows(robotsTxt: string, agentToken: string, path: string): boolean {
   const groups = robotsGroups(robotsTxt)
-  const agents = groups.has(agentToken.toLowerCase()) ? [agentToken, "*"] : [agentToken]
+  const token = agentToken.toLowerCase()
+  const agents = [...groups.keys()].filter((agent) => agent.includes(token))
+  if (!agents.includes("*")) agents.push("*")
   return agents.every((agent) => groupAllows(groups, agent, path))
 }
 
@@ -234,6 +241,65 @@ async function fetchPolitely(
       throw failure
     }
     await new Promise((r) => setTimeout(r, 500 + Math.floor(Math.random() * 500)))
+  }
+}
+
+// --- serialization across processes ------------------------------------------
+
+const LOCK_STALE_MS = 60_000
+const LOCK_WAIT_MS = 120_000
+const LOCK_POLL_MS = 250
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/**
+ * Run `fn` as the only kultweet search on this machine. The operator blocks
+ * job bots and /scrape starts portal CLIs in parallel, so searches queue on a
+ * lock file and keep MIN_GAP_MS between the end of one and the start of the next.
+ */
+export async function withSearchLock<T>(fn: () => Promise<T>): Promise<T> {
+  const dir = process.env.KULTWEET_CLI_STATE_DIR ?? tmpdir()
+  const lockPath = join(dir, "kultweet-cli.lock")
+  const lastPath = join(dir, "kultweet-cli.last")
+  const minGap = Number(process.env.KULTWEET_CLI_MIN_GAP_MS ?? 3000)
+  const deadline = Date.now() + LOCK_WAIT_MS
+  for (;;) {
+    try {
+      closeSync(openSync(lockPath, "wx"))
+      break
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e
+    }
+    try {
+      if (Date.now() - statSync(lockPath).mtimeMs > LOCK_STALE_MS) {
+        unlinkSync(lockPath)
+        continue
+      }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") continue
+      throw e
+    }
+    if (Date.now() >= deadline) {
+      throw new CliError("another kultweet search holds the lock; gave up waiting after 120 s", "BUSY")
+    }
+    await sleep(LOCK_POLL_MS)
+  }
+  try {
+    let last = 0
+    try {
+      last = Number(readFileSync(lastPath, "utf8").trim())
+    } catch {}
+    if (!Number.isFinite(last)) last = 0
+    const wait = minGap - (Date.now() - last)
+    if (wait > 0) await sleep(wait)
+    return await fn()
+  } finally {
+    try {
+      writeFileSync(lastPath, String(Date.now()))
+    } catch {}
+    try {
+      unlinkSync(lockPath)
+    } catch {}
   }
 }
 
