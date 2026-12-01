@@ -32,6 +32,42 @@
   <a href="SETUP.md"><b>Setup guide</b></a>
 </p>
 
+## Deutsche Version (Geistes- und Kulturwissenschaften)
+
+Dieser Fork passt AI Job Search an den deutschen Arbeitsmarkt an, vor allem für Stellen in den Geistes- und Kulturwissenschaften (Museum, Archiv, Bibliothek, Verlag, Kulturverwaltung, Wissenschaft). Der eigentliche Ablauf bleibt wie im Original: Profil anlegen, Stellen suchen, Passung bewerten, Anschreiben und Lebenslauf anpassen.
+
+**Was dieser Fork ändert**
+
+- Die Suchbegriffe in `.claude/skills/job-scraper/search-queries.md` sind auf Deutsch.
+- Indeed wird über die normale Websuche abgefragt (`site:de.indeed.com`).
+- Drei Jobbörsen sind schon eingebaut, aber **ausgeschaltet**:
+  - `stepstone-search` (StepStone),
+  - `kultweet-search` (kultweet, Stellen im Kulturbereich),
+  - `linkedin-search` (LinkedIn). Das ist eine unveränderte Kopie aus [community-portals](https://github.com/ai-job-search-dev/community-portals) im Stand `community-portals@24c1763`.
+- Weitere Börsen lassen sich mit `/add-portal` ergänzen.
+
+**So nutzt du es ohne Git**
+
+1. Auf GitHub auf **Code → Download ZIP** klicken.
+2. Die ZIP-Datei entpacken.
+3. Den entpackten Ordner in Claude Code öffnen.
+4. `/setup` eingeben und den Fragen folgen.
+
+Git brauchst du dafür nicht. `/setup` überspringt die Git-Prüfung dann einfach.
+
+**Wichtig: Börsen nur privat nutzen, wenige Abfragen**
+
+Die Börsen-Werkzeuge sind nur für die private Stellensuche gedacht. Bitte nutze sie nicht für Weitergabe oder Massenabfragen und stelle nur wenige Abfragen pro Tag. Bevor du eine Börse einschaltest, lies in ihrer `SKILL.md` den Abschnitt „⚠️ Personal use only". Eingeschaltet wird sie dort mit `enabled: true`.
+
+- **StepStone** liefert pro Suchbegriff nur die erste Ergebnisseite (25 Treffer), weil die robots.txt der Seite Suchen mit weiteren Parametern verbietet.
+- **kultweet** sperrt Job-Bots in seiner robots.txt ausdrücklich. Das Werkzeug prüft diese Datei deshalb vor jeder Suche und bricht ab, wenn die Suche nicht erlaubt ist. Es stellt pro Suche nur eine Anfrage an die Trefferliste. kultweet hat keine eigenen Stellenseiten: Die Anzeigen liegen bei den Arbeitgebern oder als PDF und werden einzeln per WebFetch geladen.
+
+**Updates**
+
+Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Download. Deine persönlichen Dateien werden dabei nicht übernommen, du musst sie von Hand aus dem alten Ordner in den neuen kopieren: `CLAUDE.md`, die Dateien unter `.claude/skills/job-application-assistant/`, den Ordner `cv/` und den Ordner `documents/`.
+
+*Der Rest dieser README ist das englische Original.*
+
 > [!NOTE]
 > This is an independent open-source project and is not affiliated with, endorsed by, sponsored by, or maintained by Anthropic. Anthropic and Claude Code are referenced only to describe the toolchain this workflow uses.
 >

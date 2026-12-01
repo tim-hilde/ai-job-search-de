@@ -196,11 +196,11 @@ Or manually: fork on GitHub, then clone your fork.
 > identically either way.
 
 ## 3. Add job portals and install their CLI dependencies
-AI Job Search ships no job-board CLIs. Portal skills live in [community-portals](https://github.com/ai-job-search-dev/community-portals), one folder per board under `portals/<country>/` (LinkedIn and multi-market boards under `portals/global/`). For each board you want, ask your agent, swapping in its folder:
+This fork already includes three portal skills under `.agents/skills/`: `stepstone-search`, `kultweet-search` and `linkedin-search`. All three ship with `enabled: false`. To switch one on, read the "⚠️ Personal use only" section in its `SKILL.md`, then set `enabled: true` in the front matter.
 
-> Copy https://github.com/ai-job-search-dev/community-portals/tree/main/portals/dk/jobindex-search into `.agents/skills/` and show me its code and what it does. Once I confirm, run `python3 tools/install_portal_clis.py` (Windows: `python tools\install_portal_clis.py`).
+Indeed runs through WebSearch (`site:de.indeed.com`), so it needs no portal skill. Add further boards with `/add-portal`.
 
-`/setup` prints this prompt for the boards you name. To reinstall later, run from the repository root:
+To install or reinstall the portal CLI dependencies, run from the repository root:
 
 ```bash
 python3 tools/install_portal_clis.py   # Windows: python tools\install_portal_clis.py
