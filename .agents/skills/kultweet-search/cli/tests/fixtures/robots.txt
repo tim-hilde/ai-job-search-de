@@ -1,0 +1,34 @@
+# robots.txt für www.kultweet.de
+
+User-agent: baito-org-sourcing
+User-agent: Baito3000-FeedReader
+User-agent: Baito3000-HealthCheck
+User-agent: stepstoneCrawlBot
+User-agent: SmartJobMatchBot
+User-agent: MetaJobBot
+User-agent: AmbitioBlueskyJobs
+User-agent: bewerber-crawler
+User-agent: job-agent-mvp
+User-agent: Jobsuche
+User-agent: jobfactory
+User-agent: JobNewsletter
+User-agent: DesignJobCrawler
+User-agent: Stellenradar
+User-agent: jobsearch
+User-agent: KatJobSearch
+User-agent: python-requests
+User-agent: Python-urllib
+User-agent: python-httpx
+Disallow: /
+
+User-agent: node
+Disallow: /jobs/
+Disallow: /jobs.php
+Disallow: /jobs-test.php
+Disallow: /load_more_jobs.php
+Disallow: /job.php
+
+User-agent: *
+Allow: /
+
+Sitemap: https://www.kultweet.de/sitemap.php
