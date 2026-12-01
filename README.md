@@ -67,7 +67,7 @@ Alle drei Börsen sind zu Beginn ausgeschaltet. Den Schalter findest du in der D
 
 Die Börsen-Werkzeuge sind nur für deine eigene, private Stellensuche gedacht. Nutze sie nicht geschäftlich und nicht, um große Mengen an Daten zu sammeln. Halte die Zahl der Abfragen klein. Bevor du eine Börse einschaltest, lies in ihrer `SKILL.md` den Abschnitt „⚠️ Personal use only".
 
-- **LinkedIn** ist die riskanteste der drei Börsen: Die Nutzungsbedingungen von LinkedIn verbieten automatische Zugriffe. Es ist möglich, dass LinkedIn dein Konto deshalb sperrt. Schalte `linkedin-search` nur ein, wenn du dieses Risiko bewusst eingehst.
+- **LinkedIn:** Die Nutzungsbedingungen von LinkedIn verbieten automatische Zugriffe. Das Werkzeug liest nur öffentliche Stellenseiten und meldet sich nicht bei LinkedIn an, dein LinkedIn-Konto ist also nicht beteiligt. Bei zu vielen Abfragen kann LinkedIn die Abfragen aber bremsen oder blockieren.
 - **StepStone** liefert pro Suchbegriff nur die erste Ergebnisseite (25 Treffer), weil die robots.txt der Seite Suchen mit weiteren Parametern verbietet.
 - **kultweet** sperrt Job-Bots in seiner robots.txt ausdrücklich. Das Werkzeug prüft diese Datei deshalb vor jeder Suche und bricht ab, wenn die Suche nicht erlaubt ist. Es stellt pro Suche nur eine Anfrage an die Trefferliste. kultweet hat keine eigenen Stellenseiten: Die Anzeigen liegen bei den Arbeitgebern oder als PDF und werden einzeln per WebFetch geladen.
 
