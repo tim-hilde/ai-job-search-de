@@ -126,7 +126,7 @@ async function main(): Promise<number> {
   }
 
   if (cmd === "detail") {
-    return runDetail({ id: (flags._ as string[])[1] ?? "" })
+    return runDetail()
   }
 
   return fail(`Unknown command "${cmd}"`, "BAD_CMD")

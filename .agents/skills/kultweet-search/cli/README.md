@@ -10,7 +10,8 @@ culture, education and social-science graduates. First result page only.
 > **Personal use only.** The operator disallows job agents by name in `robots.txt`. This CLI
 > identifies itself as `kultweet-cli`, reads `robots.txt` before every search and stops with
 > `ROBOTS_DISALLOWED` / `ROBOTS_UNAVAILABLE` when it forbids `/jobs.php` or cannot be read.
-> Two requests per search, no link from the page is followed. Keep volume low.
+> Two requests per search, no link from the page is followed. A 429 ends the run with
+> `RATE_LIMITED` (no retry); a 5xx or network error is retried once. Keep volume low.
 
 ## Installation
 

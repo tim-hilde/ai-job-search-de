@@ -5,12 +5,33 @@ import { parseJSON, runSearchFixture } from "./helpers";
 const stderrJSON = (stderr: string) => JSON.parse(stderr) as { error: string; code: string };
 
 describe("robots.txt gate", () => {
-  test("503 → ROBOTS_UNAVAILABLE, /jobs.php is never requested", async () => {
+  test("503 → ROBOTS_UNAVAILABLE after one retry, /jobs.php is never requested", async () => {
     const { result, requests } = await runSearchFixture(["search", "-q", "museum"], { robots: { status: 503, body: "down" } });
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toBe("");
     expect(stderrJSON(result.stderr).code).toBe("ROBOTS_UNAVAILABLE");
+    expect(requests).toEqual(["/robots.txt", "/robots.txt"]);
+  });
+
+  test("429 on robots.txt → RATE_LIMITED without a retry", async () => {
+    const { result, requests } = await runSearchFixture(["search", "-q", "museum"], { robots: { status: 429, body: "slow down" } });
+    expect(result.exitCode).toBe(1);
+    expect(stderrJSON(result.stderr).code).toBe("RATE_LIMITED");
     expect(requests).toEqual(["/robots.txt"]);
+  });
+
+  test("a rule that blocks the query string → ROBOTS_DISALLOWED, /jobs.php is never requested", async () => {
+    const { result, requests } = await runSearchFixture(["search", "-q", "museum"], {
+      robots: { body: "User-agent: *\nDisallow: /jobs.php?*\n" },
+    });
+    expect(result.exitCode).toBe(1);
+    expect(stderrJSON(result.stderr).code).toBe("ROBOTS_DISALLOWED");
+    expect(requests).toEqual(["/robots.txt"]);
+  });
+
+  test("the same query rule does not block a search without a query string", async () => {
+    const { result } = await runSearchFixture(["search"], { robots: { body: "User-agent: *\nDisallow: /jobs.php?*\n" } });
+    expect(result.exitCode).toBe(0);
   });
 
   test("an HTML page served as robots.txt with 200 → ROBOTS_UNAVAILABLE", async () => {
@@ -80,7 +101,34 @@ describe("argument errors need no request", () => {
   });
 });
 
+describe("/jobs.php failures", () => {
+  const jobsRequests = (requests: string[]) => requests.filter((p) => p === "/jobs.php").length;
+
+  test("429 → RATE_LIMITED with exactly one /jobs.php request", async () => {
+    const { result, requests } = await runSearchFixture(["search", "-q", "museum"], { jobs: { status: 429, body: "slow down" } });
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(stderrJSON(result.stderr).code).toBe("RATE_LIMITED");
+    expect(jobsRequests(requests)).toBe(1);
+  });
+
+  test("503 twice → failure after exactly two /jobs.php requests", async () => {
+    const { result, requests } = await runSearchFixture(["search", "-q", "museum"], { jobs: { status: 503, body: "down" } });
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(stderrJSON(result.stderr).code).toBe("SEARCH_FAILED");
+    expect(jobsRequests(requests)).toBe(2);
+  });
+});
+
 describe("page problems", () => {
+  test("a heading with N > 0 but no result cards → PARSE_ERROR, not an empty result", async () => {
+    const body = '<html><body><h2>1001 aktuelle Stellenangebote</h2><div id="job-results"><ul><li class="x">neues Markup</li></ul></div></body></html>';
+    const { result } = await runSearchFixture(["search", "-q", "museum"], { jobs: { body } });
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(stderrJSON(result.stderr).code).toBe("PARSE_ERROR");
+  });
   test("a 200 page without heading and cards → PARSE_ERROR, not an empty result", async () => {
     const { result } = await runSearchFixture(["search", "-q", "museum"], {
       jobs: { body: "<html><body><p>Bitte Cookies akzeptieren</p></body></html>" },

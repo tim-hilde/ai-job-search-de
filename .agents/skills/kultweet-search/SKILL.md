@@ -29,7 +29,7 @@ a hidden bot-trap link. This CLI identifies itself honestly as `kultweet-cli`, r
 `robots.txt` before **every** search, and stops with `ROBOTS_DISALLOWED` or `ROBOTS_UNAVAILABLE`
 if it forbids `/jobs.php` or cannot be read. Do not work around that stop. It makes two requests
 per search (`/robots.txt`, `/jobs.php`), follows no link from the page and never loads more
-results, so **keep volume low and use it only for your own job search.** Run it on your own
+results. A 429 ends the run with `RATE_LIMITED` (no retry); a 5xx or network error is retried once, then fails. So **keep volume low and use it only for your own job search.** Run it on your own
 responsibility.
 
 ## When to use this skill
@@ -85,7 +85,7 @@ bun run .agents/skills/kultweet-search/cli/src/cli.ts search -q Lektorat -l remo
 | `table` | Quick human-readable scanning |
 | `plain` | Reading titles, employer, place, deadline and URL one block per job |
 
-All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and the process exits with code `1`. Codes: `ROBOTS_DISALLOWED`, `ROBOTS_UNAVAILABLE`, `PAGE_UNSUPPORTED`, `LOCATION_NOT_FOUND`, `DETAIL_UNSUPPORTED`, `PARSE_ERROR` (200 without postings or result count: markup change or block page), `BAD_ARG`, `UNKNOWN_FLAG`, `SEARCH_FAILED`.
+All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and the process exits with code `1`. Codes: `ROBOTS_DISALLOWED`, `ROBOTS_UNAVAILABLE`, `RATE_LIMITED`, `PAGE_UNSUPPORTED`, `LOCATION_NOT_FOUND`, `DETAIL_UNSUPPORTED`, `PARSE_ERROR` (200 without postings, or with a count above 0 but no parsable card: markup change or block page), `BAD_ARG`, `UNKNOWN_FLAG`, `SEARCH_FAILED`.
 
 ## Notes
 

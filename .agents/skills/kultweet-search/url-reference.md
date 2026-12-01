@@ -8,7 +8,7 @@
 GET https://www.kultweet.de/robots.txt
 ```
 
-One group naming many bots (`job-agent-mvp`, `bewerber-crawler`, `jobsearch`, `python-requests`, `Python-urllib`, `python-httpx` …) with `Disallow: /`, a `node` group disallowing `/jobs/`, `/jobs.php`, `/jobs-test.php`, `/load_more_jobs.php`, `/job.php`, and `User-agent: *` with `Allow: /`. `kultweet-cli` is not named, so it falls under `*`. Handling: 404 → allowed; 200 with robots content → rules decide (token group *and* `*` group, longest match, tie → Disallow); anything else (5xx, network error, HTML with 200) → `ROBOTS_UNAVAILABLE`. Saved copy: `cli/tests/fixtures/robots.txt`.
+One group naming many bots (`job-agent-mvp`, `bewerber-crawler`, `jobsearch`, `python-requests`, `Python-urllib`, `python-httpx` …) with `Disallow: /`, a `node` group disallowing `/jobs/`, `/jobs.php`, `/jobs-test.php`, `/load_more_jobs.php`, `/job.php`, and `User-agent: *` with `Allow: /`. `kultweet-cli` is not named, so it falls under `*`. Handling: 404 → allowed; 200 with robots content → rules decide (token group *and* `*` group, longest match, tie → Disallow); anything else (5xx, network error, HTML with 200) → `ROBOTS_UNAVAILABLE` (a 5xx or network error is retried once first; a 429 is `RATE_LIMITED`, not retried). The rules are tested against the real request target, path and query string (`/jobs.php?suchbegriffe=…`). Saved copy: `cli/tests/fixtures/robots.txt`.
 
 ## Search
 

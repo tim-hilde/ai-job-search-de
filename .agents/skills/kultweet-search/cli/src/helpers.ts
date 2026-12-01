@@ -190,18 +190,47 @@ export function hasUndecodableRule(text: string): boolean {
   return false
 }
 
-/** Read /robots.txt once and stop the search unless it permits /jobs.php. */
-export async function checkRobots(): Promise<void> {
+/** The path plus query string of a request URL, percent-decoded, as tools/robots_check.py tests it against the rules. */
+export function requestTarget(url: string): string {
+  const parsed = new URL(url)
+  return unquote(parsed.pathname) + (parsed.search ? `?${unquote(parsed.search.slice(1))}` : "")
+}
+
+/**
+ * One request, retried at most once after a short pause on a 5xx or a network
+ * error. A 429 is not retried: the operator is hostile to job bots, so a
+ * rate limit ends the run. Returns the last response, even a 5xx.
+ */
+async function fetchPolitely(url: string, headers: Record<string, string>): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let response: Response | undefined
+    let failure: unknown
+    try {
+      response = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(15000) })
+    } catch (e) {
+      failure = e
+    }
+    if (response?.status === 429) {
+      throw new CliError("kultweet.de answered 429 (rate limited); not retrying, try again later", "RATE_LIMITED")
+    }
+    if (response && response.status < 500) return response
+    if (attempt === 1) {
+      if (response) return response
+      throw failure
+    }
+    await new Promise((r) => setTimeout(r, 500 + Math.floor(Math.random() * 500)))
+  }
+}
+
+/** Read /robots.txt once and stop the search unless it permits the request target (path and query). */
+export async function checkRobots(target: string = SEARCH_PATH): Promise<void> {
   const unavailable = (why: string) =>
     new CliError(`robots.txt of kultweet.de is not readable (${why}); not searching without it`, "ROBOTS_UNAVAILABLE")
   let response: Response
   try {
-    response = await fetch(`${BASE_URL}/robots.txt`, {
-      headers: { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(15000),
-    })
+    response = await fetchPolitely(`${BASE_URL}/robots.txt`, { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" })
   } catch (e) {
+    if (e instanceof CliError) throw e
     throw unavailable(e instanceof Error ? e.message : String(e))
   }
   if (response.status === 404) return
@@ -209,44 +238,24 @@ export async function checkRobots(): Promise<void> {
   const text = await response.text()
   if (!isRobotsBody(text)) throw unavailable("the answer is not a robots.txt")
   if (hasUndecodableRule(text)) throw unavailable("a rule is not valid UTF-8")
-  if (!robotsAllows(text, AGENT_TOKEN, SEARCH_PATH)) {
+  if (!robotsAllows(text, AGENT_TOKEN, target)) {
     throw new CliError(
-      `robots.txt of kultweet.de forbids ${SEARCH_PATH} for ${AGENT_TOKEN}; the search is not run`,
+      `robots.txt of kultweet.de forbids ${target} for ${AGENT_TOKEN}; the search is not run`,
       "ROBOTS_DISALLOWED",
     )
   }
 }
 
-/** Fetch HTML with exponential backoff on 429/5xx. Returns "" on a 404. */
+/** Fetch HTML; a 5xx or network error is retried once, a 429 is not (RATE_LIMITED). Returns "" on a 404. */
 export async function htmlFetch(url: string): Promise<string> {
-  const maxRetries = 6
-  let delay = 500
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": USER_AGENT,
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "de-DE,de;q=0.9",
-      },
-      redirect: "follow",
-      signal: AbortSignal.timeout(15000),
-    })
-    if (response.status === 429 || response.status >= 500) {
-      if (attempt === maxRetries) {
-        throw new Error(`Request failed: ${response.status} ${response.statusText}`)
-      }
-      const jitter = Math.floor(Math.random() * 500)
-      await new Promise((r) => setTimeout(r, delay + jitter))
-      delay = Math.min(delay * 2, 8000)
-      continue
-    }
-    if (response.status === 404) return ""
-    if (!response.ok) {
-      throw new Error(`Request failed: ${response.status} ${response.statusText}`)
-    }
-    return response.text()
-  }
-  throw new Error("Request failed after max retries")
+  const response = await fetchPolitely(url, {
+    "User-Agent": USER_AGENT,
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "de-DE,de;q=0.9",
+  })
+  if (response.status === 404) return ""
+  if (!response.ok) throw new Error(`Request failed: ${response.status} ${response.statusText}`)
+  return response.text()
 }
 
 export interface JobCard {
@@ -377,7 +386,7 @@ function stripTags(html: string): string {
 }
 
 function clean(html: string): string {
-  return decodeHtmlEntities(stripTags(html))
+  return stripInvisible(decodeHtmlEntities(stripTags(html)))
 }
 
 /** Drop utm_* parameters so the same posting dedupes whatever campaign link kultweet added. */
@@ -411,7 +420,7 @@ function isoDate(germanDate: string): string | null {
 export function parseJobCards(html: string): JobCard[] {
   const results: JobCard[] = []
   for (const chunk of html.split(/<li class="box /).slice(1)) {
-    const card = chunk.split("</li>", 1)[0]
+    const card = stripInvisible(chunk.split("</li>", 1)[0])
     const id = card.match(/id="job-link-(\d+)"/)?.[1]
     const href = card.match(/<a\s[^>]*?href="([^"]+)"/)?.[1]
     const titleHtml = fieldHtml(card, "jobtitle")

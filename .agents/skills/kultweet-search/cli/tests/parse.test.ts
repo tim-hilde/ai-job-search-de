@@ -38,9 +38,8 @@ describe("parseJobCards on the saved page", () => {
     }
   });
 
-  test("the raw fixture does hold watermarks, so the check above can fail", () => {
+  test("the raw fixture does hold watermarks, so the checks above can fail", () => {
     expect(HTML).toMatch(/[\u200B-\u200D]/);
-    expect(JSON.stringify(parseJobCards(HTML))).toMatch(/[\u200B-\u200D]/);
   });
 
   test("title, location, summary and deadline", () => {
@@ -80,6 +79,16 @@ describe("parseJobCards edge cases", () => {
     expect(c.company).toBe("Museum & Co");
     expect(c.url).toBe("https://example.org/job?a=1&b=2#top");
     expect(c.summary).toBeNull();
+  });
+
+  test("zero-width characters around | Frist: do not break location and deadline", () => {
+    const withChars = card("Ort: Berlin\u200B |\u200C Frist:\u200D 01.02.2027\u2060");
+    const withEntities = card("Ort: Berlin&#8203; |&#x200C; Frist:&#8203; 01.02.2027");
+    for (const html of [withChars, withEntities]) {
+      const [c] = parseJobCards(html);
+      expect(c.location).toBe("Berlin");
+      expect(c.deadline).toBe("2027-02-01");
+    }
   });
 
   test("a malformed card does not break its neighbours", () => {

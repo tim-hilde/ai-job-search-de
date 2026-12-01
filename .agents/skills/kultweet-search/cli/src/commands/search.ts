@@ -4,6 +4,7 @@ import {
   htmlFetch,
   parseJobCards,
   parseTotal,
+  requestTarget,
   searchUrl,
   stripInvisible,
   writeError,
@@ -48,13 +49,15 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
       )
     }
     const url = searchUrl({ query: opts.query, location: opts.location, jobage: opts.jobage })
-    await checkRobots()
+    await checkRobots(requestTarget(url))
     const html = await htmlFetch(url)
     const total = parseTotal(html)
     let cards = stripInvisible(parseJobCards(html))
-    if (cards.length === 0 && total === null) {
+    if (cards.length === 0 && (total === null || total > 0)) {
       throw new CliError(
-        "the page has neither postings nor a result count; kultweet may have changed its markup or served a block page",
+        total === null
+          ? "the page has neither postings nor a result count; kultweet may have changed its markup or served a block page"
+          : `the page reports ${total} postings but none could be parsed; kultweet may have changed its markup`,
         "PARSE_ERROR",
       )
     }
