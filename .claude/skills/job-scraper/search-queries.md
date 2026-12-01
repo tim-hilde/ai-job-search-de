@@ -1,12 +1,12 @@
 # Suchbegriffe für den Job-Scraper
 
 <!-- SETUP: Passe diese Suchbegriffe an deine Fähigkeiten, Zielrollen und deinen Ort an.
-     /setup Schritt 9 ersetzt die [YOUR_…]-Platzhalter. Die HTML-Kommentare hinter den Platzhaltern
+     /setup Schritt 9 ersetzt die Platzhalter in eckigen Klammern. Die HTML-Kommentare hinter den Platzhaltern
      zeigen deutsche Beispielwerte; sie sind keine Vorgabe.
 
      Beispiele nach Tätigkeitsfeld (Geistes- und Kulturwissenschaften):
      - Kulturmanagement und Projektleitung: Kulturmanager:in, Projektleitung Kultur, Referent:in Kultur
-     - Wissenschaft: wissenschaftliche Mitarbeiterin, Postdoc, Koordination Forschung
+     - Wissenschaft: wissenschaftliche Mitarbeiter:in, Postdoc, Koordination Forschung
      - Museum, Archiv und Bibliothek: Kurator:in, wissenschaftliches Volontariat, Archivar:in
      - Kommunikation, Redaktion und Lektorat: Redakteur:in, Lektor:in, Referent:in Öffentlichkeitsarbeit
      - Kulturvermittlung und Bildung: Kulturvermittler:in, Museumspädagogik, Bildungsreferent:in -->
@@ -43,7 +43,7 @@ Die Anfragen sind nach Priorität gruppiert. Schreibe **jede Kategorie in jeder 
 
 Jede Priorität hat zwei Arten von Blöcken. **Plain terms**-Blöcke verarbeiten die Portal-CLIs: ein Begriff pro Zeile, ein CLI-Aufruf pro Begriff, kein `OR`, kein `site:`-Präfix und kein Ort (den trägt das Ortsflag der CLI, bzw. die Stadt in `--query`, wo das SKILL.md des Portals es so vorsieht). Setze eine mehrwortige Wendung nur dann in Anführungszeichen, wenn die `Query syntax:`-Zeile des Portals sagt, dass Quoting berücksichtigt wird. **WebSearch-only**-Blöcke sind Google-Syntax (`site:`, Anführungszeichen, `OR`) für den Fallback-Pfad und gehen nie an eine CLI.
 
-**Nach Tätigkeit ordnen, nicht nach Berufsbezeichnung.** Dieselbe Arbeit trägt je nach Haus und Branche verschiedene Titel (die Stelle einer Ausstellungskuratorin heißt anderswo "Projektmitarbeiterin Ausstellung" oder "Wissenschaftliche Volontärin"). Benenne jede Prioritätskategorie nach der Tätigkeit, die sie abdeckt, und führe mehrere plausible Stellentitel als Varianten auf, statt eine ganze Prioritätsstufe auf einen einzigen Titel zu setzen.
+**Nach Tätigkeit ordnen, nicht nach Berufsbezeichnung.** Dieselbe Arbeit trägt je nach Haus und Branche verschiedene Titel (die Stelle als Ausstellungskurator:in heißt anderswo "Projektmitarbeiter:in Ausstellung" oder "wissenschaftliche:r Volontär:in"). Benenne jede Prioritätskategorie nach der Tätigkeit, die sie abdeckt, und führe mehrere plausible Stellentitel als Varianten auf, statt eine ganze Prioritätsstufe auf einen einzigen Titel zu setzen.
 
 ### Priority 1: [YOUR_PRIMARY_ROLE_TYPE]
 <!-- z. B. Kulturmanagement und Projektleitung -->
@@ -57,7 +57,7 @@ Diese Rollen entsprechen deiner stärksten und wichtigsten Berufsrichtung.
 [YOUR_PRIMARY_JOB_TITLE_2]
 [YOUR_KEY_SKILL]
 ```
-<!-- [YOUR_PRIMARY_JOB_TITLE_1]: Kulturmanager:in | [YOUR_PRIMARY_JOB_TITLE_2]: Projektleitung Kultur | [YOUR_KEY_SKILL]: Referent:in Kultur oder Drittmittelakquise -->
+<!-- Beispiel: Kulturmanager:in | Projektleitung Kultur | Referent:in Kultur oder Drittmittelakquise -->
 
 #### WebSearch-only (`site:` fallback)
 
@@ -80,7 +80,7 @@ Diese Rollen entsprechen deiner fachlichen Expertise.
 [YOUR_DOMAIN_KEYWORD_1]
 [YOUR_DOMAIN_KEYWORD_2]
 ```
-<!-- [YOUR_DOMAIN_KEYWORD_1]: Kurator:in | [YOUR_DOMAIN_KEYWORD_2]: wissenschaftliches Volontariat oder Archivar:in -->
+<!-- Beispiel: Kurator:in | wissenschaftliches Volontariat oder Archivar:in -->
 
 #### WebSearch-only (`site:` fallback)
 
@@ -102,7 +102,7 @@ Angrenzende Rollen, in die du wechseln könntest.
 [YOUR_ADJACENT_TITLE_1]
 [YOUR_ADJACENT_TITLE_2]
 ```
-<!-- [YOUR_ADJACENT_TITLE_1]: Redakteur:in oder wissenschaftliche Mitarbeiterin oder Kulturvermittler:in | [YOUR_ADJACENT_TITLE_2]: Lektor:in oder Postdoc oder Museumspädagogik; weitere Titel: Referent:in Öffentlichkeitsarbeit, Koordination Forschung, Bildungsreferent:in -->
+<!-- Beispiel: Redakteur:in oder wissenschaftliche Mitarbeiter:in oder Kulturvermittler:in | Lektor:in oder Postdoc oder Museumspädagogik; weitere Titel: Referent:in Öffentlichkeitsarbeit, Koordination Forschung, Bildungsreferent:in -->
 
 #### WebSearch-only (`site:` fallback)
 
@@ -111,7 +111,8 @@ site:de.indeed.com "[YOUR_ADJACENT_TITLE_1]" [YOUR_KEY_SKILL] [YOUR_CITY]
 site:de.indeed.com "[YOUR_ADJACENT_TITLE_2]" [YOUR_KEY_SKILL] [YOUR_CITY]
 ```
 
-### Priority 4: Broader Culture / Research / Education
+### Priority 4: Broader Technical / Consulting
+<!-- Deutsch: breites Netz für Kultur, Forschung und Bildung -->
 
 Weiteres Netz für allgemeine Stellen in Kultur, Wissenschaft und Bildung.
 
@@ -122,7 +123,7 @@ Projektkoordination
 Wissenschaftsmanagement
 [YOUR_KEY_SKILL]
 ```
-<!-- [YOUR_KEY_SKILL]: z. B. Öffentlichkeitsarbeit, Fundraising oder Kulturvermittlung -->
+<!-- Beispiel für das Schlüsselthema: Öffentlichkeitsarbeit, Fundraising oder Kulturvermittlung -->
 
 #### WebSearch-only (`site:` fallback)
 
@@ -133,7 +134,7 @@ site:stepstone.de "[YOUR_KEY_SKILL]" [YOUR_CITY]
 site:linkedin.com/jobs "[YOUR_KEY_SKILL]" [YOUR_CITY]
 site:de.indeed.com "[YOUR_KEY_SKILL]" [YOUR_DOMAIN] [YOUR_CITY]
 ```
-<!-- [YOUR_DOMAIN]: z. B. Kultur, Museum, Hochschule -->
+<!-- Beispiel für das Fachgebiet: Kultur, Museum, Hochschule -->
 
 ## Location Filter
 
@@ -152,7 +153,7 @@ Deine Arbeitssprachen und Niveaus stehen in der Languages-Tabelle der CLAUDE.md.
 
 ## Date Filter
 
-Nimm nur Stellen auf, die in den letzten 14 Tagen veröffentlicht wurden, passend zu `/scrape` Schritt 1b.3: nutze einen unterstützten Aktualitätsfilter oder filtere die zurückgegebenen Veröffentlichungsdaten clientseitig. Eine Bewerbungsfrist in der Zukunft hebt dieses Entdeckungsfenster nicht auf; Fristablauf und Dringlichkeit behandelt `/rank` nach der Entdeckung getrennt. Lässt sich das Veröffentlichungsdatum nicht bestimmen, nimm die Stelle auf und markiere sie als "date unknown". kultweet kennt nur `--jobage` 1-2 (zwei Tage) und 3-7 (eine Woche); filtere längere Zeiträume dort clientseitig.
+Nimm nur Stellen auf, die in den letzten 14 Tagen veröffentlicht wurden, passend zu `/scrape` Schritt 1b.3: nutze einen unterstützten Aktualitätsfilter oder filtere die zurückgegebenen Veröffentlichungsdaten clientseitig. Eine Bewerbungsfrist in der Zukunft hebt dieses Entdeckungsfenster nicht auf; Fristablauf und Dringlichkeit behandelt `/rank` nach der Entdeckung getrennt. Lässt sich das Veröffentlichungsdatum nicht bestimmen, nimm die Stelle auf und markiere sie als "date unknown". kultweet-Ergebnisse tragen immer `date: null` und bleiben nach dieser Regel als "date unknown" erhalten; `--jobage` bis 2 bzw. bis 7 setzt dort den eigenen Zeitraum-Filter des Portals, größere Werte filtern nichts.
 
 ## Adapting Queries
 
