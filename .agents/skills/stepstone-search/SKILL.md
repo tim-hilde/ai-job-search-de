@@ -104,7 +104,7 @@ JSON: `{ "meta": { "count", "page", "total" }, "results": [...] }`. Each result 
 | `plain` | Reading a posting's full detail |
 
 All errors are written to **stderr** as `{ "error": "...", "code": "..." }` with exit code `1`.
-Codes: `MISSING_QUERY`, `BAD_ARG`, `UNKNOWN_FLAG`, `PAGE_UNSUPPORTED`, `PARSE_ERROR`, `BAD_ID`, `NO_ID`, `SEARCH_FAILED`, `DETAIL_FAILED`.
+Codes: `MISSING_QUERY`, `BAD_ARG`, `UNKNOWN_FLAG`, `BAD_CMD`, `PAGE_UNSUPPORTED`, `PARSE_ERROR`, `BAD_ID`, `NO_ID`, `NOT_FOUND`, `SEARCH_FAILED`, `DETAIL_FAILED`, `INTERNAL_ERROR`.
 
 ## Notes
 

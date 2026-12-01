@@ -41,6 +41,16 @@ test("a 404 is reported as PARSE_ERROR too, not as an empty result", async () =>
   expect(errorOf(result.stderr).code).toBe("PARSE_ERROR");
 });
 
+test("a page with an empty items list is PARSE_ERROR, not count 0", async () => {
+  const state = JSON.stringify({ searchResults: { items: [], resultFilterInfo: { numberOfResults: 0 } } });
+  const { result } = await runServed(["search", "-q", "kulturmanagement"], {
+    body: `<script>window.__PRELOADED_STATE__["app-unifiedResultlist"] = ${state};</script>`,
+  });
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(errorOf(result.stderr).code).toBe("PARSE_ERROR");
+});
+
 test("an unknown flag exits 1 with a JSON error", async () => {
   const result = await runCLI(["search", "-q", "kulturmanagement", "--bogus", "x"]);
   expect(result.exitCode).toBe(1);

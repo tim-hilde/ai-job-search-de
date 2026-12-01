@@ -90,8 +90,34 @@ test("braces and quotes inside strings do not end the state object early", () =>
 test("a sibling state blob that is not JSON is ignored", () => {
   const page =
     'window.__PRELOADED_STATE__["app-searchBar"] = {"a": undefined};\n' +
-    pageWith({ searchResults: { items: [], resultFilterInfo: { numberOfResults: 0 } } });
+    pageWith({
+      searchResults: {
+        items: [{ section: "semantic", id: 9, title: "x", url: "/stellenangebote--x--9-inline.html" }],
+        resultFilterInfo: { numberOfResults: 100 },
+      },
+    });
   expect(parseSearchState(page)).toEqual({ total: 0, items: [] });
+});
+
+test("an empty items list is a ParseError, not zero matches", () => {
+  const page = pageWith({ searchResults: { items: [], resultFilterInfo: { numberOfResults: 0 } } });
+  expect(() => parseSearchState(page)).toThrow(ParseError);
+});
+
+test("an item with a foreign-host url is dropped", () => {
+  const item = (id: number, url: string) => ({ section: "main", id, title: "T" + id, url });
+  const page = pageWith({
+    searchResults: {
+      items: [
+        item(1, "/stellenangebote--a--1-inline.html"),
+        item(2, "https://evil.example/stellenangebote--b--2-inline.html"),
+        item(3, "https://www.stepstone.de.evil.io/stellenangebote--c--3-inline.html"),
+        item(4, "https://www.stepstone.de/stellenangebote--d--4-inline.html"),
+      ],
+      resultFilterInfo: { numberOfResults: 4 },
+    },
+  });
+  expect(parseSearchState(page).items.map((i) => i.id)).toEqual(["1", "4"]);
 });
 
 test("only main items are matches; the semantic fallback is dropped", () => {

@@ -216,7 +216,7 @@ function collapse(value: unknown): string | null {
   return stripInvisible(value).replace(/\s+/g, " ").trim() || null
 }
 
-/** Absolute http(s) URL on stepstone.de terms, without query or fragment (tracking parameters, robots.txt). */
+/** Absolute http(s) URL on a stepstone.de host (relative ones resolve against it), without query or fragment (tracking parameters, robots.txt). */
 function canonicalUrl(raw: unknown): string | null {
   if (typeof raw !== "string") return null
   let url: URL
@@ -226,6 +226,7 @@ function canonicalUrl(raw: unknown): string | null {
     return null
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null
+  if (url.hostname !== "stepstone.de" && !url.hostname.endsWith(".stepstone.de")) return null
   url.search = ""
   url.hash = ""
   return url.href
@@ -299,9 +300,12 @@ export function parseSearchState(html: string): { total: number | null; items: J
   const total = state.searchResults.resultFilterInfo?.numberOfResults
   // StepStone never renders an empty page: without a match it pads the list with
   // unrelated "semantic" fallback postings and still reports a total. Only
-  // "main" items are matches. Items without any section key mean the layout changed.
-  const hasSection = rawItems.some((r) => typeof r?.section === "string")
-  if (rawItems.length > 0 && !hasSection) throw new ParseError("StepStone result items carry no section marker (page layout changed?)")
+  // "main" items are matches. An empty list or items without any section key
+  // mean the layout changed.
+  if (rawItems.length === 0) throw new ParseError("StepStone result state has no items (page layout changed?)")
+  if (!rawItems.some((r) => typeof r?.section === "string")) {
+    throw new ParseError("StepStone result items carry no section marker (page layout changed?)")
+  }
   const matches = rawItems.filter((r) => r?.section === "main")
   return {
     total: matches.length === 0 ? 0 : typeof total === "number" ? total : null,
