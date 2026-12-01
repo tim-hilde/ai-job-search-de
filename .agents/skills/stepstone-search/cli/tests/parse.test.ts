@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { ParseError, filterByAge, parseSearchState, type JobCard } from "../src/helpers.ts";
+import { ParseError, decodeHtmlEntities, filterByAge, parseSearchState, type JobCard } from "../src/helpers.ts";
 
 const html = await Bun.file(join(import.meta.dir, "fixtures/search-kulturmanagement-berlin.html")).text();
 const semanticHtml = await Bun.file(join(import.meta.dir, "fixtures/search-no-match.html")).text();
@@ -177,4 +177,23 @@ test("filterByAge keeps recent and undated cards and drops older ones", () => {
   const now = new Date("2026-12-01T12:00:00Z");
   const kept = filterByAge([card("recent", "2026-11-25"), card("old", "2026-11-20"), card("undated", null)], 7, now);
   expect(kept.map((c) => c.id)).toEqual(["recent", "undated"]);
+});
+
+test("filterByAge counts today as day 1", () => {
+  const card = (id: string, date: string | null): JobCard => ({
+    id, title: id, company: null, location: null, date, url: "https://www.stepstone.de/" + id, snippet: null, remote: null,
+  });
+  const now = new Date("2026-12-01T12:00:00Z");
+  const cards = [card("today", "2026-12-01"), card("yesterday", "2026-11-30"), card("edge", "2026-11-25"), card("out", "2026-11-24")];
+  expect(filterByAge(cards, 1, now).map((c) => c.id)).toEqual(["today"]);
+  expect(filterByAge(cards, 7, now).map((c) => c.id)).toEqual(["today", "yesterday", "edge"]);
+});
+
+test("decodeHtmlEntities decodes &amp; last and covers common named entities", () => {
+  expect(decodeHtmlEntities("&amp;lt;b&amp;gt;")).toBe("&lt;b&gt;");
+  expect(decodeHtmlEntities("Museum &ndash; Archiv")).toBe("Museum – Archiv");
+  expect(decodeHtmlEntities("M&uuml;nchen")).toBe("München");
+  expect(decodeHtmlEntities("a&nbsp;b &mdash; &hellip; &bdquo;x&ldquo; &rdquo;&lsquo;&rsquo;&sbquo;&laquo;&raquo; &euro;")).toBe("a b — … „x“ ”‘’‚«» €");
+  expect(decodeHtmlEntities("&auml;&ouml;&Auml;&Ouml;&Uuml;&szlig;&eacute;&egrave;&agrave;&ccedil;")).toBe("äöÄÖÜßéèàç");
+  expect(decodeHtmlEntities("&quot;&apos;&lt;&gt;&#233;&#xE9;&#39;")).toBe("\"'<>éé'");
 });

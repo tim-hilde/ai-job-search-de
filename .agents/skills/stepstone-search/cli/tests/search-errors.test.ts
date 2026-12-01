@@ -112,9 +112,9 @@ test("a search that merely contains a blocked word is still allowed", async () =
   expect(requests.length).toBe(1);
 });
 
-test("a persistent 429 on search ends as RATE_LIMITED", async () => {
+test("a 429 on search is RATE_LIMITED without a retry", async () => {
   const { result, requests } = await runServed(["search", "-q", "kulturmanagement"], { body: "slow down", status: 429 });
   expect(result.exitCode).toBe(1);
   expect(errorOf(result.stderr).code).toBe("RATE_LIMITED");
-  expect(requests.length).toBe(7);
+  expect(requests.length).toBe(1);
 });

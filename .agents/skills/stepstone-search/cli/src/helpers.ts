@@ -41,7 +41,7 @@ export function errorCode(e: unknown, fallback: string): string {
   return e instanceof ParseError ? "PARSE_ERROR" : fallback
 }
 
-/** Fetch HTML with exponential backoff on 429/5xx. Returns "" on a 404. Redirects are never followed. */
+/** Fetch HTML with exponential backoff on 5xx; a 429 fails at once as RATE_LIMITED. Returns "" on a 404. Redirects are never followed. */
 export async function htmlFetch(url: string): Promise<string> {
   const maxRetries = 6
   // STEPSTONE_CLI_BACKOFF_MS exists so tests do not wait out the real backoff.
@@ -63,11 +63,11 @@ export async function htmlFetch(url: string): Promise<string> {
         "UNEXPECTED_REDIRECT",
       )
     }
-    if (response.status === 429 || response.status >= 500) {
-      if (attempt === maxRetries) {
-        const message = `Request failed: ${response.status} ${response.statusText}`
-        throw response.status === 429 ? new CliError(message, "RATE_LIMITED") : new Error(message)
-      }
+    if (response.status === 429) {
+      throw new CliError(`Request failed: ${response.status} ${response.statusText}`, "RATE_LIMITED")
+    }
+    if (response.status >= 500) {
+      if (attempt === maxRetries) throw new Error(`Request failed: ${response.status} ${response.statusText}`)
       const jitter = Math.floor(Math.random() * base)
       await new Promise((r) => setTimeout(r, delay + jitter))
       delay = Math.min(delay * 2, base * 16)
@@ -144,18 +144,45 @@ function numericEntity(cp: number): string {
   return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ""
 }
 
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&apos;/g, "'")
-    // Numeric character references: decimal (&#233;) and hexadecimal (&#xE9;).
-    .replace(/&#(\d+);/g, (_, dec) => numericEntity(parseInt(dec, 10)))
-    .replace(/&#[xX]([0-9a-fA-F]+);/g, (_, hex) => numericEntity(parseInt(hex, 16)))
-    .replace(/&nbsp;/g, " ")
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: " ",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  bdquo: "„",
+  ldquo: "“",
+  rdquo: "”",
+  lsquo: "‘",
+  rsquo: "’",
+  sbquo: "‚",
+  laquo: "«",
+  raquo: "»",
+  euro: "€",
+  auml: "ä",
+  ouml: "ö",
+  uuml: "ü",
+  Auml: "Ä",
+  Ouml: "Ö",
+  Uuml: "Ü",
+  szlig: "ß",
+  eacute: "é",
+  egrave: "è",
+  agrave: "à",
+  ccedil: "ç",
+  quot: '"',
+  apos: "'",
+  lt: "<",
+  gt: ">",
+}
+
+/** Decodes in one pass, so `&amp;lt;` becomes the literal text `&lt;` and never `<`. */
+export function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([A-Za-z]+));/g, (match, dec, hex, name) => {
+    if (dec !== undefined) return numericEntity(parseInt(dec, 10))
+    if (hex !== undefined) return numericEntity(parseInt(hex, 16))
+    if (name === "amp") return "&"
+    return NAMED_ENTITIES[name] ?? match
+  })
 }
 
 /**
@@ -357,9 +384,9 @@ export function parseSearchState(html: string): { total: number | null; items: J
   }
 }
 
-/** Keep cards posted within the last `days` days (calendar days, UTC); undated cards stay. */
+/** Keep cards posted within the last `days` calendar days (UTC), today counting as day 1; undated cards stay. */
 export function filterByAge(items: JobCard[], days: number, now: Date): JobCard[] {
-  const cutoff = new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10)
+  const cutoff = new Date(now.getTime() - (days - 1) * 86_400_000).toISOString().slice(0, 10)
   return items.filter((c) => c.date === null || c.date >= cutoff)
 }
 

@@ -16,7 +16,9 @@ Not disallowed: `/jobs/<term>`, `/jobs/<term>/in-<place>` and `/stellenangebote-
 
 The CLI refuses (`ROBOTS_DISALLOWED`, no request) any built path that starts with `/jobs/teilzeit`, `/jobs/vollzeit` or `/jobs/home-office` (alone or followed by `/`), contains `/application/` or ends with `/application`. In practice that means a query that is only `Teilzeit`, `Vollzeit`, `Home Office` or `application`; `Kulturmanagement Teilzeit` becomes `/jobs/kulturmanagement-teilzeit`, which is not blocked. Search `Kulturmanagement` and read the employment type in the posting instead.
 
-Search and detail requests use `redirect: "manual"`: any 3xx is `UNEXPECTED_REDIRECT` and the `Location` is never requested. A 429 that outlasts the retries is `RATE_LIMITED`.
+Search and detail requests use `redirect: "manual"`: any 3xx is `UNEXPECTED_REDIRECT` and the `Location` is never requested. A 429 is `RATE_LIMITED` at once, without a retry; 5xx is retried with backoff.
+
+Locations with umlauts work in both spellings: /in-k%C3%B6ln and /in-koeln both resolve to where=Köln (checked live 2026-12-01).
 
 ## Search
 

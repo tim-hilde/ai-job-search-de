@@ -58,7 +58,7 @@ a more specific term to reach the rest.
 Flags:
 - `--query <text>` / `-q <text>` — **required.** One search term.
 - `--location <text>` / `-l <text>` — one place name (`Berlin`, `Leipzig`, `Frankfurt am Main`). Optional; without it the search covers Germany.
-- `--jobage <days>` — keep postings from the last N days. Filtered client-side on the posting date, within the 25 hits.
+- `--jobage <days>` — keep postings from the last N days, today counting as day 1. Filtered client-side on the posting date, within the 25 hits.
 - `--page <n>` — only `1`.
 - `--limit <n>` / `-n <n>` — cap results emitted (client-side).
 - `--format json|table|plain` — default `json`.
@@ -105,7 +105,7 @@ JSON: `{ "meta": { "count", "page", "total" }, "results": [...] }`. Each result 
 
 All errors are written to **stderr** as `{ "error": "...", "code": "..." }` with exit code `1`.
 Codes: `MISSING_QUERY`, `BAD_ARG`, `UNKNOWN_FLAG`, `BAD_CMD`, `PAGE_UNSUPPORTED`, `PARSE_ERROR`, `BAD_ID`, `NO_ID`, `NOT_FOUND`, `ROBOTS_DISALLOWED`, `UNEXPECTED_REDIRECT`, `RATE_LIMITED`, `SEARCH_FAILED`, `DETAIL_FAILED`, `INTERNAL_ERROR`.
-`ROBOTS_DISALLOWED`: the query would build a path robots.txt forbids (a query that is just `Teilzeit`, `Vollzeit`, `Home Office` or `application`); no request is made, so search for the topic (e.g. `Kulturmanagement`) and read the employment type in the posting. `UNEXPECTED_REDIRECT`: StepStone answered 3xx; redirects are never followed. `RATE_LIMITED`: still 429 after the retries.
+`ROBOTS_DISALLOWED`: the query would build a path robots.txt forbids (a query that is just `Teilzeit`, `Vollzeit`, `Home Office` or `application`); no request is made, so search for the topic (e.g. `Kulturmanagement`) and read the employment type in the posting. `UNEXPECTED_REDIRECT`: StepStone answered 3xx; redirects are never followed. `RATE_LIMITED`: StepStone answered 429; not retried.
 
 ## Notes
 
@@ -114,5 +114,5 @@ Codes: `MISSING_QUERY`, `BAD_ARG`, `UNKNOWN_FLAG`, `BAD_CMD`, `PAGE_UNSUPPORTED`
 - Result `url`s are shortened to the path (no `?rltr=...` tracking), so the same posting always has the same URL.
 - `location` is StepStone's own text and can list several cities (`bundesweit, Berlin, Köln`).
 - `remote` is `true`/`false` when StepStone says so, otherwise `null`.
-- StepStone may rate-limit; the CLI retries 429/5xx with exponential backoff and ends with `RATE_LIMITED` if 429 persists. Keep volume low.
+- StepStone may rate-limit; a 429 ends at once with `RATE_LIMITED` (no retry; back off before searching again), while 5xx is retried with exponential backoff. Keep volume low.
 - Parsing anchors and field mapping: `url-reference.md`.

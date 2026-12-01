@@ -90,9 +90,9 @@ test("a 302 on detail is UNEXPECTED_REDIRECT and the Location is never requested
   expect(requests.length).toBe(1);
 });
 
-test("a persistent 429 on detail ends as RATE_LIMITED", async () => {
+test("a 429 on detail is RATE_LIMITED without a retry", async () => {
   const { result, requests } = await runServed(["detail", URL_WITH_TRACKING], { body: "slow down", status: 429 });
   expect(result.exitCode).toBe(1);
   expect(JSON.parse(result.stderr).code).toBe("RATE_LIMITED");
-  expect(requests.length).toBe(7);
+  expect(requests.length).toBe(1);
 });
