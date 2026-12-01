@@ -73,7 +73,30 @@ Die Börsen-Werkzeuge sind nur für deine eigene, private Stellensuche gedacht. 
 
 **Updates**
 
-Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Download. Deine persönlichen Dateien werden dabei nicht übernommen, du musst sie von Hand aus dem alten Ordner in den neuen kopieren: `CLAUDE.md`, die Dateien unter `.claude/skills/job-application-assistant/`, die Datei `.claude/skills/job-scraper/search-queries.md` (sie wird von `/setup` geschrieben), den Ordner `cv/` und den Ordner `documents/`.
+Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Download. Deine persönlichen Dateien werden dabei nicht übernommen, du musst sie von Hand aus dem alten Ordner in den neuen kopieren. Kopiere sie erst, nachdem du den neuen Ordner entpackt hast, und überschreibe dabei die Vorlagen des neuen Ordners.
+
+*Profil*
+- `CLAUDE.md`
+- die Dateien unter `.claude/skills/job-application-assistant/`
+- `.claude/skills/job-scraper/search-queries.md` (wird von `/setup` geschrieben)
+- `salary_data.json`, falls du diese Datei hast
+- `.env` und weitere `.env.*`-Dateien, falls du sie angelegt hast (Zugangsschlüssel)
+
+*Bewerbungen*
+- `job_search_tracker.csv` (deine Bewerbungsübersicht)
+- der Ordner `cv/` (deine Lebensläufe, `main_*`-Dateien)
+- der Ordner `cover_letters/` (deine Anschreiben, `cover_*`-Dateien)
+- der Ordner `documents/` (Unterlagen, Bewerbungsordner, Stellenanzeigen, Interviewvorbereitung)
+- der Ordner `templates/`, falls du mit `/add-template` eigene Vorlagen angelegt hast
+
+*Verlauf*
+- der Ordner `.claude/skills/job-scraper/job_scraper/` mit `seen_jobs.json` und den übrigen Dateien darin. Ohne sie zeigt `/scrape` bereits bekannte Stellen wieder als neu an.
+- der Ordner `company_research/` (gespeicherte Firmenrecherchen)
+- der Ordner `upskill/` (Berichte von `/upskill`)
+- der Ordner `reports/` (Berichte von `/html-report`)
+- der Ordner `gmail_sync/` (Stand der E-Mail-Abgleiche)
+
+Die Dateien `CLAUDE.md`, `.claude/skills/job-application-assistant/` und `search-queries.md` brauchst du nur zu kopieren, wenn du `/setup` nicht neu durchlaufen willst.
 
 Ein neuer Download setzt außerdem bei allen drei Börsen `enabled` wieder auf `false`. Du musst die Börsen, die du nutzen willst, danach erneut einschalten.
 

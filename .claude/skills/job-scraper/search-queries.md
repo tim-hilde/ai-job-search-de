@@ -5,11 +5,11 @@
      zeigen deutsche Beispielwerte; sie sind keine Vorgabe.
 
      Beispiele nach Tätigkeitsfeld (Geistes- und Kulturwissenschaften):
-     - Kulturmanagement und Projektleitung: Kulturmanager:in, Projektleitung Kultur, Referent:in Kultur
-     - Wissenschaft: wissenschaftliche Mitarbeiter:in, Postdoc, Koordination Forschung
-     - Museum, Archiv und Bibliothek: Kurator:in, wissenschaftliches Volontariat, Archivar:in
-     - Kommunikation, Redaktion und Lektorat: Redakteur:in, Lektor:in, Referent:in Öffentlichkeitsarbeit
-     - Kulturvermittlung und Bildung: Kulturvermittler:in, Museumspädagogik, Bildungsreferent:in -->
+     - Kulturmanagement und Projektleitung: Kulturmanager, Projektleitung Kultur, Referent Kultur
+     - Wissenschaft: wissenschaftlicher Mitarbeiter, Postdoc, Koordination Forschung
+     - Museum, Archiv und Bibliothek: Kurator, wissenschaftliches Volontariat, Archivar
+     - Kommunikation, Redaktion und Lektorat: Redakteur, Lektor, Referent Öffentlichkeitsarbeit
+     - Kulturvermittlung und Bildung: Kulturvermittler, Museumspädagogik, Bildungsreferent -->
 
 ## Installed portal CLIs (primary for `/scrape`)
 
@@ -17,9 +17,9 @@
 
 Die `site:`-Vorlagen in dieser Datei sind der **WebSearch-Fallback**: für Portale ohne CLI (Indeed), für Karriereseiten einzelner Arbeitgeber und für den Fall, dass eine CLI ausfällt.
 
-**Language scope:** Schreibe jede Suchkategorie in jeder Sprache aus der Languages-Tabelle deiner CLAUDE.md (meist 1-2, manchmal mehr). Eine Stelle, die als Einstellungsvoraussetzung eine Sprache verlangt, die du *nicht* angegeben hast, wird vor dem Scoring ausgeschlossen; eine Stelle, die ein *höheres Niveau* verlangt als angegeben in einer Sprache, die du *sehr wohl* nutzt, wird für deine eigene Einschätzung markiert, nicht ausgeschlossen. Maßgeblich ist das Language Gate in `04-job-evaluation.md`, die einzige Quelle für diese Regel. Übersetze die Schlüsselwörter jeder Kategorie sinngemäß statt Wort für Wort (z. B. "Exhibition Curator" -> "Ausstellungskurator:in"), wenn du in mehr als einer Sprache arbeitest.
+**Language scope:** Schreibe jede Suchkategorie in jeder Sprache aus der Languages-Tabelle deiner CLAUDE.md (meist 1-2, manchmal mehr). Eine Stelle, die als Einstellungsvoraussetzung eine Sprache verlangt, die du *nicht* angegeben hast, wird vor dem Scoring ausgeschlossen; eine Stelle, die ein *höheres Niveau* verlangt als angegeben in einer Sprache, die du *sehr wohl* nutzt, wird für deine eigene Einschätzung markiert, nicht ausgeschlossen. Maßgeblich ist das Language Gate in `04-job-evaluation.md`, die einzige Quelle für diese Regel. Übersetze die Schlüsselwörter jeder Kategorie sinngemäß statt Wort für Wort (z. B. "Exhibition Curator" -> "Ausstellungskurator"), wenn du in mehr als einer Sprache arbeitest.
 
-**Sprache der Begriffe:** Die Portale sind deutschsprachig, also stehen die Suchbegriffe auf Deutsch. Schreibe Berufsbezeichnungen mit Genusform: bevorzugt mit Doppelpunkt (`Kurator:in`, `Referent:in`). Findet ein Portal mit der :in-Schreibweise zu wenig, füge die weibliche Form (`Kuratorin`) als eigene Zeile hinzu. Verwende keine Sammelschreibweisen mit Schrägstrich oder Stern ("Kurator/in", "Kurator*in") und führe nie mehrere Begriffe in einer Zeile auf.
+**Sprache der Begriffe:** Die Portale sind deutschsprachig, also stehen die Suchbegriffe auf Deutsch. Suche mit der Grundform bzw. dem Wortstamm der Berufsbezeichnung (`Kurator`, `Referent`, `wissenschaftlicher Mitarbeiter`), ohne Genusendung. Die Portale führen Anzeigen meist mit der Grundform und dem Zusatz "(m/w/d)" im Titel und finden sie darunter. Schreibweisen mit Doppelpunkt, Schrägstrich oder Stern (`Kurator:in`, `Referent/in`, `Referent*in`) sind als Suchbegriffe nicht belegt und können Treffer verlieren, weil die Titel auf kultweet und anderswo gemischt geschrieben sind. Führe nie mehrere Begriffe in einer Zeile auf.
 
 ## Search Sites
 
@@ -43,7 +43,7 @@ Die Anfragen sind nach Priorität gruppiert. Schreibe **jede Kategorie in jeder 
 
 Jede Priorität hat zwei Arten von Blöcken. **Plain terms**-Blöcke verarbeiten die Portal-CLIs: ein Begriff pro Zeile, ein CLI-Aufruf pro Begriff, kein `OR`, kein `site:`-Präfix und kein Ort (den trägt das Ortsflag der CLI, bzw. die Stadt in `--query`, wo das SKILL.md des Portals es so vorsieht). Setze eine mehrwortige Wendung nur dann in Anführungszeichen, wenn die `Query syntax:`-Zeile des Portals sagt, dass Quoting berücksichtigt wird. **WebSearch-only**-Blöcke sind Google-Syntax (`site:`, Anführungszeichen, `OR`) für den Fallback-Pfad und gehen nie an eine CLI.
 
-**Nach Tätigkeit ordnen, nicht nach Berufsbezeichnung.** Dieselbe Arbeit trägt je nach Haus und Branche verschiedene Titel (die Stelle als Ausstellungskurator:in heißt anderswo "Projektmitarbeiter:in Ausstellung" oder "wissenschaftliche:r Volontär:in"). Benenne jede Prioritätskategorie nach der Tätigkeit, die sie abdeckt, und führe mehrere plausible Stellentitel als Varianten auf, statt eine ganze Prioritätsstufe auf einen einzigen Titel zu setzen.
+**Nach Tätigkeit ordnen, nicht nach Berufsbezeichnung.** Dieselbe Arbeit trägt je nach Haus und Branche verschiedene Titel (die Stelle als Ausstellungskurator heißt anderswo "Projektmitarbeiter Ausstellung" oder "wissenschaftlicher Volontär"). Benenne jede Prioritätskategorie nach der Tätigkeit, die sie abdeckt, und führe mehrere plausible Stellentitel als Varianten auf, statt eine ganze Prioritätsstufe auf einen einzigen Titel zu setzen.
 
 ### Priority 1: [YOUR_PRIMARY_ROLE_TYPE]
 <!-- z. B. Kulturmanagement und Projektleitung -->
@@ -57,7 +57,7 @@ Diese Rollen entsprechen deiner stärksten und wichtigsten Berufsrichtung.
 [YOUR_PRIMARY_JOB_TITLE_2]
 [YOUR_KEY_SKILL]
 ```
-<!-- Beispiel: Kulturmanager:in | Projektleitung Kultur | Referent:in Kultur oder Drittmittelakquise -->
+<!-- Beispiel: Kulturmanager | Projektleitung Kultur | Referent Kultur oder Drittmittelakquise -->
 
 #### WebSearch-only (`site:` fallback)
 
@@ -80,7 +80,7 @@ Diese Rollen entsprechen deiner fachlichen Expertise.
 [YOUR_DOMAIN_KEYWORD_1]
 [YOUR_DOMAIN_KEYWORD_2]
 ```
-<!-- Beispiel: Kurator:in | wissenschaftliches Volontariat oder Archivar:in -->
+<!-- Beispiel: Kurator | wissenschaftliches Volontariat oder Archivar -->
 
 #### WebSearch-only (`site:` fallback)
 
@@ -102,7 +102,7 @@ Angrenzende Rollen, in die du wechseln könntest.
 [YOUR_ADJACENT_TITLE_1]
 [YOUR_ADJACENT_TITLE_2]
 ```
-<!-- Beispiel: Redakteur:in oder wissenschaftliche Mitarbeiter:in oder Kulturvermittler:in | Lektor:in oder Postdoc oder Museumspädagogik; weitere Titel: Referent:in Öffentlichkeitsarbeit, Koordination Forschung, Bildungsreferent:in -->
+<!-- Beispiel: Redakteur oder wissenschaftlicher Mitarbeiter oder Kulturvermittler | Lektor oder Postdoc oder Museumspädagogik; weitere Titel: Referent Öffentlichkeitsarbeit, Koordination Forschung, Bildungsreferent -->
 
 #### WebSearch-only (`site:` fallback)
 
