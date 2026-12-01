@@ -303,18 +303,45 @@ function numericEntity(cp: number): string {
   return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ""
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: " ",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  bdquo: "„",
+  ldquo: "“",
+  rdquo: "”",
+  lsquo: "‘",
+  rsquo: "’",
+  sbquo: "‚",
+  laquo: "«",
+  raquo: "»",
+  euro: "€",
+  auml: "ä",
+  ouml: "ö",
+  uuml: "ü",
+  Auml: "Ä",
+  Ouml: "Ö",
+  Uuml: "Ü",
+  szlig: "ß",
+  eacute: "é",
+  egrave: "è",
+  agrave: "à",
+  ccedil: "ç",
+  quot: '"',
+  apos: "'",
+  lt: "<",
+  gt: ">",
+}
+
+// One pass, so a decoded `&` is never decoded again: `&amp;lt;` becomes the text `&lt;`.
 function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&apos;/g, "'")
-    // Numeric character references: decimal (&#233;) and hexadecimal (&#xE9;).
-    .replace(/&#(\d+);/g, (_, dec) => numericEntity(parseInt(dec, 10)))
-    .replace(/&#[xX]([0-9a-fA-F]+);/g, (_, hex) => numericEntity(parseInt(hex, 16)))
-    .replace(/&nbsp;/g, " ")
+  return text.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([A-Za-z][A-Za-z0-9]*));/g, (whole, dec, hex, name) => {
+    if (dec !== undefined) return numericEntity(parseInt(dec, 10))
+    if (hex !== undefined) return numericEntity(parseInt(hex, 16))
+    if (name === "amp") return "&"
+    return NAMED_ENTITIES[name] ?? whole
+  })
 }
 
 /**
@@ -438,6 +465,11 @@ function resolveHttpUrl(href: string): string | null {
   }
 }
 
+function isBotTrap(url: string): boolean {
+  const { hostname, pathname } = new URL(url)
+  return /(?:^|\.)kultweet\.de$/i.test(hostname) && pathname.startsWith("/bot-trap-")
+}
+
 function fieldHtml(card: string, className: string): string | null {
   return card.match(new RegExp(`<div class="${className}"[^>]*>([\\s\\S]*?)</div>`, "i"))?.[1] ?? null
 }
@@ -457,7 +489,8 @@ export function parseJobCards(html: string): JobCard[] {
   for (const chunk of html.split(/<li class="box /).slice(1)) {
     const card = stripInvisible(chunk.split("</li>", 1)[0])
     const id = card.match(/id="job-link-(\d+)"/)?.[1]
-    const href = card.match(/<a\s[^>]*?href="([^"]+)"/)?.[1]
+    const jobLink = card.match(new RegExp(`<a\\s${ATTRS}\\sid="job-link-\\d+"${ATTRS}>|<a\\sid="job-link-\\d+"${ATTRS}>`, "i"))?.[0]
+    const href = jobLink?.match(/\shref="([^"]+)"/i)?.[1]
     const titleHtml = fieldHtml(card, "jobtitle")
     if (!id || !href || titleHtml === null) continue
     const title = clean(titleHtml)
@@ -475,7 +508,7 @@ export function parseJobCards(html: string): JobCard[] {
     const [place, frist] = ort.replace(/^Ort:\s*/i, "").split(/\s*\|\s*Frist:\s*/i)
 
     const url = resolveHttpUrl(withoutTracking(decodeHtmlEntities(href)))
-    if (url === null) continue
+    if (url === null || isBotTrap(url)) continue
     results.push({
       id,
       title,

@@ -145,3 +145,39 @@ describe("parseTotal", () => {
     expect(parseTotal("<html></html>")).toBeNull();
   });
 });
+
+describe("job link and entity hardening", () => {
+  const body = '<div class="firma"> Arbeitgeber: Museum &amp;lt;b&amp;gt;</div><div class="jobtitle">Museum &ndash; Archiv M&uuml;nchen</div><div class="ort">Ort: Berlin</div>';
+
+  test("a hidden decoy link before the job link does not supply the url", () => {
+    const html = '<li class="box row_1"><a href="/bot-trap-abc" style="display:none">x</a><a href="/jobs/real.pdf" id="job-link-5">' + body + "</a></li>";
+    expect(parseJobCards(html)[0].url).toBe("https://www.kultweet.de/jobs/real.pdf");
+  });
+
+  test("the job link may carry id before href", () => {
+    const html = '<li class="box row_1"><a id="job-link-5" target="_blank" href="/jobs/real.pdf">' + body + "</a></li>";
+    expect(parseJobCards(html)[0].url).toBe("https://www.kultweet.de/jobs/real.pdf");
+  });
+
+  test("a card whose job link points to /bot-trap- is dropped", () => {
+    const html = '<li class="box row_1"><a href="/bot-trap-xyz" id="job-link-5">' + body + "</a></li>";
+    expect(parseJobCards(html)).toEqual([]);
+  });
+
+  test("a job link without href drops the card even if another link has one", () => {
+    const html = '<li class="box row_1"><a href="/jobs/other.pdf">x</a><a id="job-link-5">' + body + "</a></li>";
+    expect(parseJobCards(html)).toEqual([]);
+  });
+
+  test("&amp; is decoded last and named entities decode", () => {
+    const html = '<li class="box row_1"><a href="/jobs/real.pdf" id="job-link-5">' + body + "</a></li>";
+    const [c] = parseJobCards(html);
+    expect(c.company).toBe("Museum &lt;b&gt;");
+    expect(c.title).toBe("Museum – Archiv München");
+  });
+
+  test("further named entities", () => {
+    const html = '<li class="box row_1"><a href="/jobs/real.pdf" id="job-link-5"><div class="jobtitle">a&nbsp;b &hellip; &bdquo;x&ldquo; &laquo;y&raquo; &euro; &szlig; &eacute;&egrave;&agrave;&ccedil; &Auml;&Ouml;&Uuml;&auml;&ouml; &mdash; &lsquo;&rsquo;&sbquo; &quot;&apos;&lt;&gt; &#233; &#xE9; &amp;#39;</div></a></li>';
+    expect(parseJobCards(html)[0].title).toBe("a b … „x“ «y» € ß éèàç ÄÖÜäö — ‘’‚ \"'<> é é &#39;");
+  });
+});
