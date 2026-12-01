@@ -112,6 +112,7 @@ ALLOWED_PERMISSIONS = {
     # the script refuses any --out that does not end in .html.
     "Bash(python tools/html_report.py:*)",
     "Bash(python3 tools/html_report.py:*)",
+    "Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts:*)",
 }
 
 # Rules that must stay in .claude/settings.json permissions.ask. An ask rule
