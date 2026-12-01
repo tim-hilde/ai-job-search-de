@@ -1,37 +1,54 @@
-# Search Queries for Job Scraper
+# Suchbegriffe für den Job-Scraper
 
-<!-- SETUP: Customize these queries based on your skills, target roles, and location -->
+<!-- SETUP: Passe diese Suchbegriffe an deine Fähigkeiten, Zielrollen und deinen Ort an.
+     /setup Schritt 9 ersetzt die [YOUR_…]-Platzhalter. Die HTML-Kommentare hinter den Platzhaltern
+     zeigen deutsche Beispielwerte; sie sind keine Vorgabe.
+
+     Beispiele nach Tätigkeitsfeld (Geistes- und Kulturwissenschaften):
+     - Kulturmanagement und Projektleitung: Kulturmanager:in, Projektleitung Kultur, Referent:in Kultur
+     - Wissenschaft: wissenschaftliche Mitarbeiterin, Postdoc, Koordination Forschung
+     - Museum, Archiv und Bibliothek: Kurator:in, wissenschaftliches Volontariat, Archivar:in
+     - Kommunikation, Redaktion und Lektorat: Redakteur:in, Lektor:in, Referent:in Öffentlichkeitsarbeit
+     - Kulturvermittlung und Bildung: Kulturvermittler:in, Museumspädagogik, Bildungsreferent:in -->
 
 ## Installed portal CLIs (primary for `/scrape`)
 
-`/scrape` discovers every portal skill under `.agents/skills/*/SKILL.md` and runs its CLI first. None ship with AI Job Search: copy the ones for your market from [community-portals](https://github.com/ai-job-search-dev/community-portals) (e.g. `linkedin-search`, `freehire-search` under `portals/global/`), or build one with `/add-portal`. You do **not** need a matching `site:` line below for those CLIs to run.
+`/scrape` findet jedes Portal-Skill unter `.agents/skills/*/SKILL.md` und führt zuerst dessen CLI aus. Für den deutschen Markt liegen drei bei: `stepstone-search`, `kultweet-search` und `linkedin-search`. Alle drei sind mit `enabled: false` ausgeliefert; lies im jeweiligen `SKILL.md` den Abschnitt "Personal use only" und setze `enabled: true`, um sie zu nutzen. Weitere Portale baust du mit `/add-portal`. Für diese CLIs brauchst du **keine** passende `site:`-Zeile weiter unten.
 
-The `site:` query templates in this file are the **WebSearch fallback** — for portals without a CLI, company career pages, or when a CLI fails.
+Die `site:`-Vorlagen in dieser Datei sind der **WebSearch-Fallback**: für Portale ohne CLI (Indeed), für Karriereseiten einzelner Arbeitgeber und für den Fall, dass eine CLI ausfällt.
 
-**Language scope:** write every query category in every language listed in your CLAUDE.md Languages table (typically 1-2, sometimes more). A posting requiring a language you have *not* declared, as a job condition, is excluded before scoring; a posting requiring a *higher level* than you declared in a language you *do* work in is flagged for your own judgment, not excluded — see `04-job-evaluation.md`'s Language Gate, the single source of truth for this rule. Translate each category's keywords rather than machine-translating word-for-word (e.g. "Frontend Developer" -> "Desarrollador Frontend", not a literal word-for-word translation) if you work in more than one language.
+**Language scope:** Schreibe jede Suchkategorie in jeder Sprache aus der Languages-Tabelle deiner CLAUDE.md (meist 1-2, manchmal mehr). Eine Stelle, die als Einstellungsvoraussetzung eine Sprache verlangt, die du *nicht* angegeben hast, wird vor dem Scoring ausgeschlossen; eine Stelle, die ein *höheres Niveau* verlangt als angegeben in einer Sprache, die du *sehr wohl* nutzt, wird für deine eigene Einschätzung markiert, nicht ausgeschlossen. Maßgeblich ist das Language Gate in `04-job-evaluation.md`, die einzige Quelle für diese Regel. Übersetze die Schlüsselwörter jeder Kategorie sinngemäß statt Wort für Wort (z. B. "Exhibition Curator" -> "Ausstellungskurator:in"), wenn du in mehr als einer Sprache arbeitest.
+
+**Sprache der Begriffe:** Die Portale sind deutschsprachig, also stehen die Suchbegriffe auf Deutsch. Schreibe Berufsbezeichnungen mit Genusform: bevorzugt mit Doppelpunkt (`Kurator:in`, `Referent:in`). Findet ein Portal mit der :in-Schreibweise zu wenig, füge die weibliche Form (`Kuratorin`) als eigene Zeile hinzu. Verwende keine Sammelschreibweisen mit Schrägstrich oder Stern ("Kurator/in", "Kurator*in") und führe nie mehrere Begriffe in einer Zeile auf.
 
 ## Search Sites
 
-Primary (your market's job boards - scaffold one with `/add-portal`):
-- **[YOUR_JOB_BOARD]** - your market's largest general job board
-- **linkedin.com/jobs** - LinkedIn job listings (filter: [YOUR_COUNTRY] / [YOUR_CITY]); also covered by the community `linkedin-search` CLI once installed
-- **[YOUR_INDUSTRY_JOB_BOARD]** - a niche/industry board for your field (optional)
-- **[YOUR_ADDITIONAL_JOB_BOARD]** - another major board for your market (optional)
+CLI-Portale (primär, über `/scrape` Schritt 1b):
+- **stepstone.de** - Stellenbörse mit dem größten allgemeinen Angebot in Deutschland; CLI `stepstone-search`. Der Begriff wird zum URL-Pfad, daher kein Quoting und kein `OR`; `--location` nimmt eine Stadt (z. B. [YOUR_CITY]).
+- **kultweet.de** - Stellenbörse für Kultur, Museen, Wissenschaft und Bildung; CLI `kultweet-search`. `--location` nimmt ein Bundesland oder `remote`, keine Stadt (Quoting ist ungeprüft).
+- **linkedin.com/jobs** - LinkedIn-Stellenangebote (Filter: [YOUR_COUNTRY] / [YOUR_CITY]); CLI `linkedin-search`. `--location` nimmt einen Ortsstring wie "Berlin, Germany".
 
-Secondary (company career pages via Google):
-- Direct Google searches with `site:` filters for known target companies
+WebSearch (kein CLI):
+- **de.indeed.com** - Indeed Deutschland, nur über `site:`-Suche. Als Ersatz für StepStone gilt `site:stepstone.de`, falls dessen CLI scheitert.
+- **[YOUR_JOB_BOARD]** - <!-- z. B. interamt.de (öffentlicher Dienst), academics.de (Wissenschaft), kulturmanagement.net --> ein weiteres Portal deines Markts (optional)
+- **[YOUR_INDUSTRY_JOB_BOARD]** - <!-- z. B. academics.de, kulturmanagement.net, museumsjobs.de --> eine Fachbörse für dein Feld (optional)
+- **[YOUR_ADDITIONAL_JOB_BOARD]** - <!-- z. B. interamt.de, service.bund.de, stellenmarkt.de --> eine weitere größere Börse (optional)
+
+Sekundär (Karriereseiten über Google):
+- Direkte Google-Suchen mit `site:`-Filtern für bekannte Zielarbeitgeber (Museen, Stiftungen, Hochschulen, Verlage, Kulturämter)
 
 ## Query Categories
 
-Queries are grouped by priority. Write **each category in every language from your Languages table** (see Language scope above). Combine each query with your location terms (e.g. your city, region, or metro area) where the site supports it.
+Die Anfragen sind nach Priorität gruppiert. Schreibe **jede Kategorie in jeder Sprache aus deiner Languages-Tabelle** (siehe Language scope oben). Kombiniere jede Anfrage mit deinen Ortsangaben (Stadt, Region oder Metropolregion), soweit die Seite das unterstützt.
 
-Each priority has two kinds of block. **Plain terms** blocks are what the portal CLIs consume: one term per line, one CLI call per term, no `OR`, no `site:` prefix, and no location (the CLI's location flag, or the city in `--query` where that portal's SKILL.md says so, carries it). Quote a multi-word phrase only if the portal's `Query syntax:` line says quoting is honoured. **WebSearch-only** blocks are Google syntax (`site:`, quotes, `OR`) for the fallback path and are never passed to a CLI.
+Jede Priorität hat zwei Arten von Blöcken. **Plain terms**-Blöcke verarbeiten die Portal-CLIs: ein Begriff pro Zeile, ein CLI-Aufruf pro Begriff, kein `OR`, kein `site:`-Präfix und kein Ort (den trägt das Ortsflag der CLI, bzw. die Stadt in `--query`, wo das SKILL.md des Portals es so vorsieht). Setze eine mehrwortige Wendung nur dann in Anführungszeichen, wenn die `Query syntax:`-Zeile des Portals sagt, dass Quoting berücksichtigt wird. **WebSearch-only**-Blöcke sind Google-Syntax (`site:`, Anführungszeichen, `OR`) für den Fallback-Pfad und gehen nie an eine CLI.
 
-**Organize by function, not job title.** The same underlying work carries different titles across companies and markets (a "Data Scientist" role at one employer may be posted as "Insights Analyst" or "Data Consultant" at another). Name each priority category after the function it covers, and list several plausible job titles as query variants within that category rather than betting an entire priority tier on one exact title string.
+**Nach Tätigkeit ordnen, nicht nach Berufsbezeichnung.** Dieselbe Arbeit trägt je nach Haus und Branche verschiedene Titel (die Stelle einer Ausstellungskuratorin heißt anderswo "Projektmitarbeiterin Ausstellung" oder "Wissenschaftliche Volontärin"). Benenne jede Prioritätskategorie nach der Tätigkeit, die sie abdeckt, und führe mehrere plausible Stellentitel als Varianten auf, statt eine ganze Prioritätsstufe auf einen einzigen Titel zu setzen.
 
 ### Priority 1: [YOUR_PRIMARY_ROLE_TYPE]
+<!-- z. B. Kulturmanagement und Projektleitung -->
 
-These match your strongest and most desired career direction.
+Diese Rollen entsprechen deiner stärksten und wichtigsten Berufsrichtung.
 
 #### Plain terms (portal CLIs)
 
@@ -40,19 +57,22 @@ These match your strongest and most desired career direction.
 [YOUR_PRIMARY_JOB_TITLE_2]
 [YOUR_KEY_SKILL]
 ```
+<!-- [YOUR_PRIMARY_JOB_TITLE_1]: Kulturmanager:in | [YOUR_PRIMARY_JOB_TITLE_2]: Projektleitung Kultur | [YOUR_KEY_SKILL]: Referent:in Kultur oder Drittmittelakquise -->
 
 #### WebSearch-only (`site:` fallback)
 
 ```
-site:[YOUR_JOB_BOARD] "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "[YOUR_PRIMARY_JOB_TITLE_2]" [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "[YOUR_KEY_SKILL]" [YOUR_CITY]
+site:de.indeed.com "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_CITY]
+site:de.indeed.com "[YOUR_PRIMARY_JOB_TITLE_2]" [YOUR_CITY]
+site:de.indeed.com "[YOUR_KEY_SKILL]" [YOUR_CITY]
+site:stepstone.de "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_CITY]
 site:linkedin.com/jobs "[YOUR_PRIMARY_JOB_TITLE_1]" [YOUR_COUNTRY]
 ```
 
 ### Priority 2: [YOUR_DOMAIN_EXPERTISE]
+<!-- z. B. Museum, Archiv und Bibliothek -->
 
-These match your domain expertise.
+Diese Rollen entsprechen deiner fachlichen Expertise.
 
 #### Plain terms (portal CLIs)
 
@@ -60,18 +80,21 @@ These match your domain expertise.
 [YOUR_DOMAIN_KEYWORD_1]
 [YOUR_DOMAIN_KEYWORD_2]
 ```
+<!-- [YOUR_DOMAIN_KEYWORD_1]: Kurator:in | [YOUR_DOMAIN_KEYWORD_2]: wissenschaftliches Volontariat oder Archivar:in -->
 
 #### WebSearch-only (`site:` fallback)
 
 ```
-site:[YOUR_JOB_BOARD] [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] OR [YOUR_REGION]
-site:[YOUR_JOB_BOARD] [YOUR_DOMAIN_KEYWORD_2] [YOUR_COUNTRY]
+site:de.indeed.com [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] OR [YOUR_REGION]
+site:de.indeed.com [YOUR_DOMAIN_KEYWORD_2] [YOUR_COUNTRY]
+site:stepstone.de [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY]
 site:linkedin.com/jobs [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] [YOUR_COUNTRY]
 ```
 
 ### Priority 3: [YOUR_ADJACENT_ROLE_TYPE]
+<!-- z. B. Kommunikation, Redaktion und Lektorat, oder Wissenschaft, oder Kulturvermittlung und Bildung -->
 
-Adjacent roles you could pivot into.
+Angrenzende Rollen, in die du wechseln könntest.
 
 #### Plain terms (portal CLIs)
 
@@ -79,51 +102,59 @@ Adjacent roles you could pivot into.
 [YOUR_ADJACENT_TITLE_1]
 [YOUR_ADJACENT_TITLE_2]
 ```
+<!-- [YOUR_ADJACENT_TITLE_1]: Redakteur:in oder wissenschaftliche Mitarbeiterin oder Kulturvermittler:in | [YOUR_ADJACENT_TITLE_2]: Lektor:in oder Postdoc oder Museumspädagogik; weitere Titel: Referent:in Öffentlichkeitsarbeit, Koordination Forschung, Bildungsreferent:in -->
 
 #### WebSearch-only (`site:` fallback)
 
 ```
-site:[YOUR_JOB_BOARD] "[YOUR_ADJACENT_TITLE_1]" [YOUR_KEY_SKILL] [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "[YOUR_ADJACENT_TITLE_2]" [YOUR_KEY_SKILL] [YOUR_CITY]
+site:de.indeed.com "[YOUR_ADJACENT_TITLE_1]" [YOUR_KEY_SKILL] [YOUR_CITY]
+site:de.indeed.com "[YOUR_ADJACENT_TITLE_2]" [YOUR_KEY_SKILL] [YOUR_CITY]
 ```
 
-### Priority 4: Broader Technical / Consulting
+### Priority 4: Broader Culture / Research / Education
 
-Wider net for general technical roles.
+Weiteres Netz für allgemeine Stellen in Kultur, Wissenschaft und Bildung.
 
 #### Plain terms (portal CLIs)
 
 ```
-[YOUR_KEY_SKILL] developer
-technical consultant
+Projektkoordination
+Wissenschaftsmanagement
+[YOUR_KEY_SKILL]
 ```
+<!-- [YOUR_KEY_SKILL]: z. B. Öffentlichkeitsarbeit, Fundraising oder Kulturvermittlung -->
 
 #### WebSearch-only (`site:` fallback)
 
 ```
-site:[YOUR_JOB_BOARD] [YOUR_KEY_SKILL] developer [YOUR_CITY]
-site:linkedin.com/jobs "[YOUR_KEY_SKILL] developer" [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "technical consultant" [YOUR_DOMAIN] [YOUR_CITY]
+site:de.indeed.com Projektkoordination Kultur [YOUR_CITY]
+site:de.indeed.com "Wissenschaftsmanagement" [YOUR_CITY]
+site:stepstone.de "[YOUR_KEY_SKILL]" [YOUR_CITY]
+site:linkedin.com/jobs "[YOUR_KEY_SKILL]" [YOUR_CITY]
+site:de.indeed.com "[YOUR_KEY_SKILL]" [YOUR_DOMAIN] [YOUR_CITY]
 ```
+<!-- [YOUR_DOMAIN]: z. B. Kultur, Museum, Hochschule -->
 
 ## Location Filter
 
-When evaluating results, verify the job location is within reasonable commute distance from your home. Define acceptable areas:
-- [YOUR_CITY] and surrounding areas
-- [ACCEPTABLE_AREA_1]
-- [ACCEPTABLE_AREA_2]
-- [BORDERLINE_AREA] (borderline - ~X min by transit)
-- [TOO_FAR_AREA] (too far)
+Prüfe bei der Auswertung, ob der Stellenort in vertretbarer Pendelentfernung von deinem Wohnort liegt. Lege die akzeptablen Gebiete fest:
+- [YOUR_CITY] und Umgebung <!-- z. B. Leipzig -->
+- [ACCEPTABLE_AREA_1] <!-- z. B. Halle (Saale), ca. 30 Min. mit der S-Bahn -->
+- [ACCEPTABLE_AREA_2] <!-- z. B. Jena oder Weimar -->
+- [BORDERLINE_AREA] (Grenzfall, ca. X Min. mit dem ÖPNV) <!-- z. B. Dresden, nur bei Homeoffice-Anteil -->
+- [TOO_FAR_AREA] (zu weit) <!-- z. B. München -->
+
+Bei Bundesland-Portalen (kultweet): Die CLI filtert nach Bundesland, nicht nach Stadt. Gib das Bundesland deines Orts an und prüfe den Stellenort danach selbst gegen diese Liste.
 
 ## Language Filter
 
-Your working languages and levels are in CLAUDE.md's Languages table. When filtering scraped results, apply `04-job-evaluation.md`'s Language Gate: a posting requiring a language you haven't declared at all is excluded; a posting requiring a higher level than you declared in a language you do work in is not excluded, flag it clearly instead (see `job-scraper/SKILL.md`'s Step 3 "Quick Fit Assessment" for how the flag surfaces in `/scrape` output). Postings simply *written* in a language you don't work in, that don't require it on the job, are fine.
+Deine Arbeitssprachen und Niveaus stehen in der Languages-Tabelle der CLAUDE.md. Wende beim Filtern der gescrapten Ergebnisse das Language Gate aus `04-job-evaluation.md` an: Eine Stelle, die eine Sprache verlangt, die du gar nicht angegeben hast, wird ausgeschlossen; eine Stelle, die ein höheres Niveau verlangt als angegeben in einer Sprache, die du nutzt, wird nicht ausgeschlossen, sondern deutlich markiert (siehe Schritt 3 "Quick Fit Assessment" in `job-scraper/SKILL.md`, wie die Markierung in der `/scrape`-Ausgabe erscheint). Stellen, die lediglich in einer Sprache *geschrieben* sind, die du nicht nutzt, die die Sprache aber nicht für die Tätigkeit verlangen, sind in Ordnung.
 
 ## Date Filter
 
-Only include jobs posted within the last 14 days, matching `/scrape` Step 1b.3: use a supported recency filter or filter the returned publication dates client-side. A future application deadline does not bypass this discovery window; `/rank` handles deadline expiry and urgency separately after discovery. If a posting date cannot be determined, include it but flag as "date unknown".
+Nimm nur Stellen auf, die in den letzten 14 Tagen veröffentlicht wurden, passend zu `/scrape` Schritt 1b.3: nutze einen unterstützten Aktualitätsfilter oder filtere die zurückgegebenen Veröffentlichungsdaten clientseitig. Eine Bewerbungsfrist in der Zukunft hebt dieses Entdeckungsfenster nicht auf; Fristablauf und Dringlichkeit behandelt `/rank` nach der Entdeckung getrennt. Lässt sich das Veröffentlichungsdatum nicht bestimmen, nimm die Stelle auf und markiere sie als "date unknown". kultweet kennt nur `--jobage` 1-2 (zwei Tage) und 3-7 (eine Woche); filtere längere Zeiträume dort clientseitig.
 
 ## Adapting Queries
 
-If the user specifies a focus area, select queries from the matching category and also generate 2-3 custom queries for that focus. For example:
-- "/scrape [focus_area]" -> relevant category queries + custom focus-specific queries
+Nennt die Nutzer:in einen Schwerpunkt, wähle Suchbegriffe aus der passenden Kategorie und erzeuge zusätzlich 2-3 eigene Begriffe zu diesem Schwerpunkt. Zum Beispiel:
+- "/scrape [focus_area]" -> Begriffe der passenden Kategorie + eigene Begriffe zum Schwerpunkt
