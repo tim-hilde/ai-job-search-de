@@ -41,14 +41,17 @@ export interface ServedResponse {
  */
 export async function runServed(
   args: string[],
-  response: ServedResponse,
+  served: ServedResponse | ServedResponse[],
+  options: { networkErrorFirst?: boolean } = {},
 ): Promise<{ result: CLIResult; requests: URL[] }> {
+  const sequence = Array.isArray(served) ? served : [served];
   const requests: URL[] = [];
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
     fetch(request) {
       requests.push(new URL(request.url));
+      const response = sequence[Math.min(requests.length - 1, sequence.length - 1)];
       return new Response(response.body, {
         status: response.status ?? 200,
         headers: { "Content-Type": "text/html; charset=utf-8", ...response.headers },
@@ -59,11 +62,13 @@ export async function runServed(
   const preload = join(dir, "fetch.ts");
   writeFileSync(preload, `
     const originalFetch = globalThis.fetch;
+    let failures = ${options.networkErrorFirst ? 1 : 0};
     globalThis.fetch = (input, init) => {
       const url = new URL(input instanceof Request ? input.url : String(input));
       if (url.origin !== "https://www.stepstone.de") {
         throw new Error("Unexpected request: " + url.href);
       }
+      if (failures-- > 0) return Promise.reject(new TypeError("simulated network error"));
       return originalFetch(${JSON.stringify(server.url.origin)} + url.pathname + url.search, init);
     };
   `);

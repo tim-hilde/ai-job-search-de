@@ -41,22 +41,28 @@ export function errorCode(e: unknown, fallback: string): string {
   return e instanceof ParseError ? "PARSE_ERROR" : fallback
 }
 
-/** Fetch HTML with exponential backoff on 5xx; a 429 fails at once as RATE_LIMITED. Returns "" on a 404. Redirects are never followed. */
+/** Fetch HTML, retrying once after a short pause on a 5xx or a network error; a 429 fails at once as RATE_LIMITED. Returns "" on a 404. Redirects are never followed. */
 export async function htmlFetch(url: string): Promise<string> {
-  const maxRetries = 6
+  const maxRetries = 1
   // STEPSTONE_CLI_BACKOFF_MS exists so tests do not wait out the real backoff.
   const base = Number(process.env.STEPSTONE_CLI_BACKOFF_MS) > 0 ? Number(process.env.STEPSTONE_CLI_BACKOFF_MS) : 500
-  let delay = base
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": USER_AGENT,
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "de-DE,de;q=0.9,en;q=0.5",
-      },
-      redirect: "manual",
-      signal: AbortSignal.timeout(15000),
-    })
+    let response: Response
+    try {
+      response = await fetch(url, {
+        headers: {
+          "User-Agent": USER_AGENT,
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "de-DE,de;q=0.9,en;q=0.5",
+        },
+        redirect: "manual",
+        signal: AbortSignal.timeout(15000),
+      })
+    } catch (e) {
+      if (attempt === maxRetries) throw e
+      await new Promise((r) => setTimeout(r, base + Math.floor(Math.random() * base)))
+      continue
+    }
     if (response.status >= 300 && response.status < 400) {
       throw new CliError(
         `StepStone answered ${response.status} for ${url}; redirects are not followed`,
@@ -68,9 +74,7 @@ export async function htmlFetch(url: string): Promise<string> {
     }
     if (response.status >= 500) {
       if (attempt === maxRetries) throw new Error(`Request failed: ${response.status} ${response.statusText}`)
-      const jitter = Math.floor(Math.random() * base)
-      await new Promise((r) => setTimeout(r, delay + jitter))
-      delay = Math.min(delay * 2, base * 16)
+      await new Promise((r) => setTimeout(r, base + Math.floor(Math.random() * base)))
       continue
     }
     if (response.status === 404) return ""

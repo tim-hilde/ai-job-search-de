@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { runCLI, runServed, runSearchFixture } from "./helpers.ts";
+import { join } from "path";
+import { FIXTURES, runCLI, runServed, runSearchFixture } from "./helpers.ts";
 
 process.env.STEPSTONE_CLI_BACKOFF_MS = "1";
 
@@ -108,6 +109,30 @@ test("robots-disallowed search paths are refused before any request", async () =
 
 test("a search that merely contains a blocked word is still allowed", async () => {
   const { result, requests } = await runSearchFixture(["search", "-q", "Kulturmanagement Teilzeit", "-l", "Berlin"]);
+  expect(result.exitCode).toBe(0);
+  expect(requests.length).toBe(1);
+});
+
+test("two 503s fail after exactly two requests", async () => {
+  const { result, requests } = await runServed(["search", "-q", "kulturmanagement"], { body: "down", status: 503 });
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(requests.length).toBe(2);
+});
+
+test("a 503 followed by a 200 is retried once and succeeds", async () => {
+  const fixture = await Bun.file(join(FIXTURES, "search-kulturmanagement-berlin.html")).text();
+  const { result, requests } = await runServed(
+    ["search", "-q", "kulturmanagement"],
+    [{ body: "down", status: 503 }, { body: fixture }],
+  );
+  expect(result.exitCode).toBe(0);
+  expect(requests.length).toBe(2);
+});
+
+test("a thrown network error is retried once and succeeds", async () => {
+  const fixture = await Bun.file(join(FIXTURES, "search-kulturmanagement-berlin.html")).text();
+  const { result, requests } = await runServed(["search", "-q", "kulturmanagement"], { body: fixture }, { networkErrorFirst: true });
   expect(result.exitCode).toBe(0);
   expect(requests.length).toBe(1);
 });

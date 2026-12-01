@@ -114,5 +114,5 @@ Codes: `MISSING_QUERY`, `BAD_ARG`, `UNKNOWN_FLAG`, `BAD_CMD`, `PAGE_UNSUPPORTED`
 - Result `url`s are shortened to the path (no `?rltr=...` tracking), so the same posting always has the same URL.
 - `location` is StepStone's own text and can list several cities (`bundesweit, Berlin, Köln`).
 - `remote` is `true`/`false` when StepStone says so, otherwise `null`.
-- StepStone may rate-limit; a 429 ends at once with `RATE_LIMITED` (no retry; back off before searching again), while 5xx is retried with exponential backoff. Keep volume low.
+- StepStone may rate-limit; a 429 ends at once with `RATE_LIMITED` (no retry; back off before searching again), while a 5xx or a network error is retried once after a short pause. Keep volume low.
 - Parsing anchors and field mapping: `url-reference.md`.
