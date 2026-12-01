@@ -44,10 +44,21 @@ export const BUNDESLAND_IDS: Record<string, number> = {
   Ausland: 18,
 }
 
+function transliterate(s: string): string {
+  return s
+    .normalize("NFC")
+    .trim()
+    .toLowerCase()
+    .replaceAll("ä", "ae")
+    .replaceAll("ö", "oe")
+    .replaceAll("ü", "ue")
+    .replaceAll("ß", "ss")
+}
+
 function bundeslandId(location: string): number {
-  const wanted = location.trim().toLowerCase()
+  const wanted = transliterate(location)
   for (const [name, id] of Object.entries(BUNDESLAND_IDS)) {
-    if (name.toLowerCase() === wanted) return id
+    if (transliterate(name) === wanted) return id
   }
   throw new CliError(
     `Unknown --location "${location}". kultweet filters by Bundesland only; for a city pass its Bundesland. Valid values: ${Object.keys(BUNDESLAND_IDS).join(", ")}`,
@@ -201,12 +212,16 @@ export function requestTarget(url: string): string {
  * error. A 429 is not retried: the operator is hostile to job bots, so a
  * rate limit ends the run. Returns the last response, even a 5xx.
  */
-async function fetchPolitely(url: string, headers: Record<string, string>): Promise<Response> {
+async function fetchPolitely(
+  url: string,
+  headers: Record<string, string>,
+  redirect: RequestRedirect = "follow",
+): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     let response: Response | undefined
     let failure: unknown
     try {
-      response = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(15000) })
+      response = await fetch(url, { headers, redirect, signal: AbortSignal.timeout(15000) })
     } catch (e) {
       failure = e
     }
@@ -246,13 +261,23 @@ export async function checkRobots(target: string = SEARCH_PATH): Promise<void> {
   }
 }
 
-/** Fetch HTML; a 5xx or network error is retried once, a 429 is not (RATE_LIMITED). Returns "" on a 404. */
+/** Fetch HTML without following redirects (UNEXPECTED_REDIRECT); a 5xx or network error is retried once, a 429 is not (RATE_LIMITED). Returns "" on a 404. */
 export async function htmlFetch(url: string): Promise<string> {
-  const response = await fetchPolitely(url, {
-    "User-Agent": USER_AGENT,
-    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "de-DE,de;q=0.9",
-  })
+  const response = await fetchPolitely(
+    url,
+    {
+      "User-Agent": USER_AGENT,
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "de-DE,de;q=0.9",
+    },
+    "manual",
+  )
+  if (response.status >= 300 && response.status < 400) {
+    throw new CliError(
+      `kultweet.de answered ${response.status} (redirect) to the search; the redirect target is not requested`,
+      "UNEXPECTED_REDIRECT",
+    )
+  }
   if (response.status === 404) return ""
   if (!response.ok) throw new Error(`Request failed: ${response.status} ${response.statusText}`)
   return response.text()
@@ -389,7 +414,7 @@ function clean(html: string): string {
   return stripInvisible(decodeHtmlEntities(stripTags(html)))
 }
 
-/** Drop utm_* parameters so the same posting dedupes whatever campaign link kultweet added. */
+/** Drop utm_*, fbclid and gclid parameters so the same posting dedupes whatever campaign link kultweet added. */
 function withoutTracking(href: string): string {
   const hash = href.indexOf("#")
   const fragment = hash === -1 ? "" : href.slice(hash)
@@ -399,8 +424,18 @@ function withoutTracking(href: string): string {
   const kept = rest
     .slice(q + 1)
     .split("&")
-    .filter((param) => param && !/^utm_/i.test(param))
+    .filter((param) => param && !/^(?:utm_|(?:fbclid|gclid)(?:=|$))/i.test(param))
   return rest.slice(0, q) + (kept.length ? `?${kept.join("&")}` : "") + fragment
+}
+
+/** Resolve like a browser against BASE_URL; only http(s) results, otherwise null. */
+function resolveHttpUrl(href: string): string | null {
+  try {
+    const url = new URL(href, BASE_URL)
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null
+  } catch {
+    return null
+  }
 }
 
 function fieldHtml(card: string, className: string): string | null {
@@ -439,7 +474,8 @@ export function parseJobCards(html: string): JobCard[] {
     const ort = ortHtml === null ? "" : clean(ortHtml)
     const [place, frist] = ort.replace(/^Ort:\s*/i, "").split(/\s*\|\s*Frist:\s*/i)
 
-    const url = withoutTracking(decodeHtmlEntities(href))
+    const url = resolveHttpUrl(withoutTracking(decodeHtmlEntities(href)))
+    if (url === null) continue
     results.push({
       id,
       title,
@@ -447,7 +483,7 @@ export function parseJobCards(html: string): JobCard[] {
       location: place?.trim() || null,
       date: null,
       deadline: frist ? isoDate(frist) : null,
-      url: url.startsWith("/") ? BASE_URL + url : url,
+      url,
       summary: under === null ? null : clean(under) || null,
     })
   }

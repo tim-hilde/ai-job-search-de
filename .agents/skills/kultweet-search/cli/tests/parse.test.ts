@@ -26,7 +26,7 @@ describe("parseJobCards on the saved page", () => {
   test("no url keeps a utm_ parameter, other parameters stay", () => {
     for (const card of cards) expect(card.url).not.toContain("utm_");
     expect(cards[0].url).toBe("https://www.kultweet.de/jobs/ReferentIn_Kommunikation_Veranstaltungsprogramm.pdf");
-    expect(cards[2].url).toStartWith("https://talent.sage.hr/jobs/75da311b-ea1b-464a-b3a3-9a6ffba9e02a?fbclid=");
+    expect(cards[2].url).toBe("https://talent.sage.hr/jobs/75da311b-ea1b-464a-b3a3-9a6ffba9e02a");
   });
 
   test("no field of any card holds an invisible character", () => {
@@ -79,6 +79,24 @@ describe("parseJobCards edge cases", () => {
     expect(c.company).toBe("Museum & Co");
     expect(c.url).toBe("https://example.org/job?a=1&b=2#top");
     expect(c.summary).toBeNull();
+  });
+
+  test("fbclid and gclid are stripped, other parameters and the fragment stay", () => {
+    const html = card("Ort: Berlin").replace(
+      "https://example.org/job?a=1&amp;utm_medium=x&amp;b=2#top",
+      "https://example.org/job?a=1&amp;fbclid=AB&amp;GCLID=CD&amp;b=2#top",
+    );
+    expect(parseJobCards(html)[0].url).toBe("https://example.org/job?a=1&b=2#top");
+  });
+
+  test("hrefs resolve like a browser would; unusable ones drop the card", () => {
+    const withHref = (href: string) => card("Ort: Berlin").replace("https://example.org/job?a=1&amp;utm_medium=x&amp;b=2#top", href);
+    expect(parseJobCards(withHref("//evil.example/x"))[0].url).toBe("https://evil.example/x");
+    expect(parseJobCards(withHref("jobs/x.pdf"))[0].url).toBe("https://www.kultweet.de/jobs/x.pdf");
+    expect(parseJobCards(withHref("/jobs/y.pdf"))[0].url).toBe("https://www.kultweet.de/jobs/y.pdf");
+    expect(parseJobCards(withHref("javascript:alert(1)"))).toEqual([]);
+    expect(parseJobCards(withHref("mailto:a@b.de"))).toEqual([]);
+    expect(parseJobCards(withHref("http://[bad"))).toEqual([]);
   });
 
   test("zero-width characters around | Frist: do not break location and deadline", () => {

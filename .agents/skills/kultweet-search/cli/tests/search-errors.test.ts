@@ -112,6 +112,16 @@ describe("/jobs.php failures", () => {
     expect(jobsRequests(requests)).toBe(1);
   });
 
+  test("a 302 from /jobs.php → UNEXPECTED_REDIRECT, the Location target is never requested", async () => {
+    const { result, requests } = await runSearchFixture(["search", "-q", "museum"], {
+      jobs: { status: 302, body: "", location: "/bot-trap-abc" },
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(stderrJSON(result.stderr).code).toBe("UNEXPECTED_REDIRECT");
+    expect(requests).toEqual(["/robots.txt", "/jobs.php"]);
+  });
+
   test("503 twice → failure after exactly two /jobs.php requests", async () => {
     const { result, requests } = await runSearchFixture(["search", "-q", "museum"], { jobs: { status: 503, body: "down" } });
     expect(result.exitCode).toBe(1);

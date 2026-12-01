@@ -31,6 +31,7 @@ export interface FixtureResponse {
   status?: number;
   body?: string;
   contentType?: string;
+  location?: string;
 }
 
 export interface FixtureServer {
@@ -62,7 +63,10 @@ export async function runSearchFixture(
       const body = reply.body ?? (await Bun.file(join(FIXTURES, file)).text());
       return new Response(body, {
         status: reply.status ?? 200,
-        headers: { "content-type": reply.contentType ?? (file === "robots.txt" ? "text/plain" : "text/html; charset=utf-8") },
+        headers: {
+          "content-type": reply.contentType ?? (file === "robots.txt" ? "text/plain" : "text/html; charset=utf-8"),
+          ...(reply.location ? { location: reply.location } : {}),
+        },
       });
     },
   });

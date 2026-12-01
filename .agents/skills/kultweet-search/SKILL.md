@@ -85,13 +85,15 @@ bun run .agents/skills/kultweet-search/cli/src/cli.ts search -q Lektorat -l remo
 | `table` | Quick human-readable scanning |
 | `plain` | Reading titles, employer, place, deadline and URL one block per job |
 
-All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and the process exits with code `1`. Codes: `ROBOTS_DISALLOWED`, `ROBOTS_UNAVAILABLE`, `RATE_LIMITED`, `PAGE_UNSUPPORTED`, `LOCATION_NOT_FOUND`, `DETAIL_UNSUPPORTED`, `PARSE_ERROR` (200 without postings, or with a count above 0 but no parsable card: markup change or block page), `BAD_ARG`, `UNKNOWN_FLAG`, `SEARCH_FAILED`.
+All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and the process exits with code `1`. Codes: `ROBOTS_DISALLOWED`, `ROBOTS_UNAVAILABLE`, `RATE_LIMITED`, `UNEXPECTED_REDIRECT` (the search answered with a redirect; its target is never requested), `PAGE_UNSUPPORTED`, `LOCATION_NOT_FOUND`, `DETAIL_UNSUPPORTED`, `PARSE_ERROR` (200 without postings, or with a count above 0 but no parsable card: markup change or block page), `BAD_ARG`, `UNKNOWN_FLAG`, `SEARCH_FAILED`.
 
 ## Notes
 
 - Job titles on kultweet carry hidden zero-width watermark characters; the CLI strips them from every field.
-- Tracking parameters (`utm_*`) are removed from `url`, so the same posting dedupes across runs.
+- Tracking parameters (`utm_*`, `fbclid`, `gclid`) are removed from `url`, so the same posting dedupes across runs.
 - `url` points at the employer's page or at a PDF on kultweet.de; the CLI never fetches it.
 - Premium postings are included; the Premium and "Neu" labels are not part of `company`.
 - A location inside a title (`… | Berlin`) is the employer's text; `location` is kultweet's `Ort` field, which can be free text ("überwiegend Homeoffice …").
+- Health check (/scrape Step 4.75): result URLs point at employer sites or kultweet PDFs by design, and detail always returns DETAIL_UNSUPPORTED. Neither is degradation.
+- Run kultweet searches one at a time, never in parallel: the operator blocks job bots; each search is robots.txt + one listing request.
 - Endpoint and parameter notes: `url-reference.md`.

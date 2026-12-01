@@ -48,6 +48,14 @@ describe("searchUrl", () => {
     expect(new URL(searchUrl({ location: "Remote" })).searchParams.get("bl_id")).toBe("17");
   });
 
+  test("umlaut-free spellings, any case, and decomposed umlauts map to the right id", () => {
+    const bl = (location: string) => new URL(searchUrl({ location })).searchParams.get("bl_id");
+    expect(bl("Thueringen")).toBe("16");
+    expect(bl("Baden-Wuerttemberg")).toBe("1");
+    expect(bl("Thu\u0308ringen")).toBe("16");
+    expect(bl("BADEN-WÜRTTEMBERG")).toBe("1");
+  });
+
   test("an unknown location throws LOCATION_NOT_FOUND listing the valid names", () => {
     expect(() => searchUrl({ location: "Atlantis" })).toThrow(/Baden-Württemberg.*Thüringen.*remote.*Ausland/s);
   });
