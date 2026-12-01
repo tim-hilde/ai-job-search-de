@@ -85,7 +85,7 @@ bun run .agents/skills/kultweet-search/cli/src/cli.ts search -q Lektorat -l remo
 | `table` | Quick human-readable scanning |
 | `plain` | Reading titles, employer, place, deadline and URL one block per job |
 
-All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and the process exits with code `1`. Codes: `ROBOTS_DISALLOWED`, `ROBOTS_UNAVAILABLE`, `RATE_LIMITED`, `BUSY` (another search held the lock for 120 s), `UNEXPECTED_REDIRECT` (the search answered with a redirect; its target is never requested), `PAGE_UNSUPPORTED`, `LOCATION_NOT_FOUND`, `DETAIL_UNSUPPORTED`, `PARSE_ERROR` (200 without postings, or with a count above 0 but no parsable card: markup change or block page), `BAD_ARG`, `UNKNOWN_FLAG`, `SEARCH_FAILED`.
+All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and the process exits with code `1`. Codes: `ROBOTS_DISALLOWED`, `ROBOTS_UNAVAILABLE`, `RATE_LIMITED`, `BUSY` (another search held the lock for 300 s), `UNEXPECTED_REDIRECT` (the search answered with a redirect; its target is never requested), `PAGE_UNSUPPORTED`, `LOCATION_NOT_FOUND`, `DETAIL_UNSUPPORTED`, `PARSE_ERROR` (200 without postings, or with a count above 0 but no parsable card: markup change or block page), `BAD_ARG`, `UNKNOWN_FLAG`, `SEARCH_FAILED`.
 
 ## Notes
 

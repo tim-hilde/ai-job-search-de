@@ -41,7 +41,7 @@ describe("searches are serialized across processes", () => {
     try {
       const lock = join(dir, "kultweet-cli.lock");
       writeFileSync(lock, "");
-      const old = new Date(Date.now() - 61_000);
+      const old = new Date(Date.now() - 181_000);
       utimesSync(lock, old, old);
       const result = await runCLI(["search", "-q", "museum"], fixture.preload, env(dir));
       expect(parseJSON<{ meta: { count: number } }>(result).meta.count).toBe(3);

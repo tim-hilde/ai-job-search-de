@@ -246,8 +246,8 @@ async function fetchPolitely(
 
 // --- serialization across processes ------------------------------------------
 
-const LOCK_STALE_MS = 60_000
-const LOCK_WAIT_MS = 120_000
+const LOCK_STALE_MS = 180_000
+const LOCK_WAIT_MS = 300_000
 const LOCK_POLL_MS = 250
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -280,7 +280,7 @@ export async function withSearchLock<T>(fn: () => Promise<T>): Promise<T> {
       throw e
     }
     if (Date.now() >= deadline) {
-      throw new CliError("another kultweet search holds the lock; gave up waiting after 120 s", "BUSY")
+      throw new CliError(`another kultweet search holds the lock; gave up waiting after ${LOCK_WAIT_MS / 1000} s`, "BUSY")
     }
     await sleep(LOCK_POLL_MS)
   }
