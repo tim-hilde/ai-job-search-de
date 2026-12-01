@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { join } from "path";
 import { parseJSON, runSearchFixture } from "./helpers";
 
 const stderrJSON = (stderr: string) => JSON.parse(stderr) as { error: string; code: string };
@@ -87,6 +88,15 @@ describe("page problems", () => {
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toBe("");
     expect(stderrJSON(result.stderr).code).toBe("PARSE_ERROR");
+  });
+
+  test("the saved zero-result page gives count 0 and exit 0, sidebar cards not counted", async () => {
+    const body = await Bun.file(join(import.meta.dir, "fixtures/jobs-zero.html")).text();
+    const { result } = await runSearchFixture(["search", "-q", "xqzvbnmwqq"], { jobs: { body } });
+    expect(result.exitCode).toBe(0);
+    const out = parseJSON<{ meta: { count: number; total: number }; results: unknown[] }>(result);
+    expect(out.meta).toMatchObject({ count: 0, page: 1, total: 0 });
+    expect(out.results).toEqual([]);
   });
 
   test("a page with heading '0 aktuelle Stellenangebote' is a genuine empty result", async () => {

@@ -10,4 +10,6 @@ Captured on 2026-12-01 with `curl` and the CLI's own User-Agent (`Mozilla/5.0 (c
   - the zero-width watermark characters (U+200B, U+200C) in the titles are kept on purpose; the parser must strip them;
   - the sidebar card is not a search result and must not be parsed.
 
+- `jobs-zero.html` is hand-built, not a capture: it reproduces the structure of the zero-result page (`GET /jobs.php?suchbegriffe=xqzvbnmwqq&apply_search=`, 200, checked live by the controller on 2026-12-01): `<h2>0 aktuelle Stellenangebote [" xqzvbnmwqq "]</h2>`, an empty result list and the "Beliebteste Jobs" sidebar cards (two of them here, copied from `jobs.html`), which are not results.
+
 The tests serve these files over loopback and make no request to kultweet.de.

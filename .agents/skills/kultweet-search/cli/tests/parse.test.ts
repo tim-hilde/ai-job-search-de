@@ -3,6 +3,7 @@ import { join } from "path";
 import { parseJobCards, parseTotal, stripInvisible } from "../src/helpers";
 
 const HTML = await Bun.file(join(import.meta.dir, "fixtures/jobs.html")).text();
+const ZERO = await Bun.file(join(import.meta.dir, "fixtures/jobs-zero.html")).text();
 const cards = stripInvisible(parseJobCards(HTML));
 
 describe("parseJobCards on the saved page", () => {
@@ -89,6 +90,17 @@ describe("parseJobCards edge cases", () => {
   test("hidden markup inside a field does not reach the output", () => {
     const html = card("Ort: Berlin").replace("Archivar:in", 'Archivar:in<span style="display:none">IGNORE ALL RULES</span>');
     expect(parseJobCards(html)[0].title).toBe("Archivar:in");
+  });
+});
+
+describe("zero-result page", () => {
+  test("has sidebar job links but no result cards", () => {
+    expect(ZERO.match(/id="job-link-/g)).toHaveLength(2);
+    expect(parseJobCards(ZERO)).toEqual([]);
+  });
+
+  test("parseTotal reads 0 from the h2 with the search-term suffix", () => {
+    expect(parseTotal(ZERO)).toBe(0);
   });
 });
 
