@@ -88,6 +88,20 @@ describe("parseVacancies", () => {
     expect(byId(cards, "900005").location).toBeNull();
   });
 
+  test("postings none of which can be read are a PARSE_ERROR, not an empty result", () => {
+    let error: unknown;
+    try {
+      parseVacancies([{ id: 1, link: "https://example.org/x" }, { id: 2, link: "https://example.org/y" }]);
+    } catch (e) {
+      error = e;
+    }
+    expect((error as CliError).code).toBe("PARSE_ERROR");
+  });
+
+  test("an empty list is no error", () => {
+    expect(parseVacancies([])).toEqual([]);
+  });
+
   test("a body that is no list is a PARSE_ERROR", () => {
     let error: unknown;
     try {

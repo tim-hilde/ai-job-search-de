@@ -303,6 +303,93 @@ function withoutTracking(href: string): string {
 }
 
 
+/**
+ * One request, retried at most once after a short pause on a 5xx or a network
+ * error. A 429 is not retried: a rate limit ends the run. Returns the last
+ * response, even a 5xx.
+ */
+async function fetchPolitely(
+  url: string,
+  headers: Record<string, string>,
+  redirect: RequestRedirect = "follow",
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let response: Response | undefined
+    let failure: unknown
+    try {
+      response = await fetch(url, { headers, redirect, signal: AbortSignal.timeout(15000) })
+    } catch (e) {
+      failure = e
+    }
+    if (response?.status === 429) {
+      throw new CliError("gesinesjobtipps.de answered 429 (rate limited); not retrying, try again later", "RATE_LIMITED")
+    }
+    if (response && response.status < 500) return response
+    if (attempt === 1) {
+      if (response) return response
+      throw failure
+    }
+    await new Promise((r) => setTimeout(r, 500 + Math.floor(Math.random() * 500)))
+  }
+}
+
+/** The robots.txt text, or null when the site has none (404). Unreadable, redirected or not a robots.txt: the search stops. */
+export async function readRobots(): Promise<string | null> {
+  const unavailable = (why: string) =>
+    new CliError(`robots.txt of gesinesjobtipps.de is not readable (${why}); not searching without it`, "ROBOTS_UNAVAILABLE")
+  let response: Response
+  try {
+    response = await fetchPolitely(`${BASE_URL}/robots.txt`, { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" }, "manual")
+  } catch (e) {
+    if (e instanceof CliError) throw e
+    throw unavailable(e instanceof Error ? e.message : String(e))
+  }
+  if (response.status === 404) return null
+  if (response.status !== 200) throw unavailable(`HTTP ${response.status}`)
+  const text = await response.text()
+  if (!isRobotsBody(text)) throw unavailable("the answer is not a robots.txt")
+  if (hasUndecodableRule(text)) throw unavailable("a rule is not valid UTF-8")
+  return text
+}
+
+export function assertRobotsAllows(robotsTxt: string | null, target: string): void {
+  if (robotsTxt !== null && !robotsAllows(robotsTxt, AGENT_TOKEN, target)) {
+    throw new CliError(
+      `robots.txt of gesinesjobtipps.de forbids ${target} for ${AGENT_TOKEN}; the search is not run`,
+      "ROBOTS_DISALLOWED",
+    )
+  }
+}
+
+function countHeader(response: Response, name: string): number | null {
+  const value = response.headers.get(name)
+  const n = value === null ? NaN : Number(value)
+  return Number.isInteger(n) && n >= 0 ? n : null
+}
+
+/** One page of the vacancy list, without following redirects, with WordPress's paging headers. */
+export async function apiFetch(url: string): Promise<{ body: unknown; total: number | null; totalPages: number | null }> {
+  const response = await fetchPolitely(url, { "User-Agent": USER_AGENT, Accept: "application/json" }, "manual")
+  if (response.status >= 300 && response.status < 400) {
+    throw new CliError(
+      `gesinesjobtipps.de answered ${response.status} (redirect) to the vacancy list; the redirect target is not requested`,
+      "UNEXPECTED_REDIRECT",
+    )
+  }
+  if (!response.ok) {
+    throw new CliError(`gesinesjobtipps.de answered ${response.status} to the vacancy list`, "HTTP_ERROR")
+  }
+  let body: unknown
+  try {
+    body = JSON.parse(await response.text())
+  } catch {
+    throw new CliError(
+      "the vacancy list is not JSON; gesinesjobtipps.de may have served a maintenance or block page",
+      "PARSE_ERROR",
+    )
+  }
+  return { body, total: countHeader(response, "X-WP-Total"), totalPages: countHeader(response, "X-WP-TotalPages") }
+}
 /** Term ids of the portal's `region` taxonomy (checked 2026-12-13 via /wp-json/wp/v2/region). */
 export const REGIONS: Record<string, { id: number; name: string }> = {
   "berlin-und-umgebung": { id: 66, name: "Berlin und Umgebung" },
@@ -377,7 +464,7 @@ function httpUrl(href: unknown): string | null {
   }
 }
 
-/** Postings without an id, a title or an http(s) link are skipped; the rest still come through. */
+/** Postings without an id, a title or an http(s) link are skipped; the rest still come through. If none is left, the API has changed. */
 export function parseVacancies(body: unknown): JobCard[] {
   if (!Array.isArray(body)) {
     throw new CliError("the vacancy list is not a JSON array; the API may have changed", "PARSE_ERROR")
@@ -400,6 +487,9 @@ export function parseVacancies(body: unknown): JobCard[] {
       deadline,
       url: withoutTracking(link),
     })
+  }
+  if (body.length > 0 && cards.length === 0) {
+    throw new CliError(`none of the ${body.length} postings has an id, a title and an http(s) link; the API may have changed`, "PARSE_ERROR")
   }
   return cards
 }
