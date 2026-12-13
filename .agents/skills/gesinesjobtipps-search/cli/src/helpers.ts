@@ -304,20 +304,16 @@ function withoutTracking(href: string): string {
 
 
 /**
- * One request, retried at most once after a short pause on a 5xx or a network
- * error. A 429 is not retried: a rate limit ends the run. Returns the last
- * response, even a 5xx.
+ * One request that follows no redirect, retried at most once after a short
+ * pause on a 5xx or a network error. A 429 is not retried: a rate limit ends
+ * the run. Returns the last response, even a 5xx.
  */
-async function fetchPolitely(
-  url: string,
-  headers: Record<string, string>,
-  redirect: RequestRedirect = "follow",
-): Promise<Response> {
+async function fetchPolitely(url: string, headers: Record<string, string>): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     let response: Response | undefined
     let failure: unknown
     try {
-      response = await fetch(url, { headers, redirect, signal: AbortSignal.timeout(15000) })
+      response = await fetch(url, { headers, redirect: "manual", signal: AbortSignal.timeout(15000) })
     } catch (e) {
       failure = e
     }
@@ -339,7 +335,7 @@ export async function readRobots(): Promise<string | null> {
     new CliError(`robots.txt of gesinesjobtipps.de is not readable (${why}); not searching without it`, "ROBOTS_UNAVAILABLE")
   let response: Response
   try {
-    response = await fetchPolitely(`${BASE_URL}/robots.txt`, { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" }, "manual")
+    response = await fetchPolitely(`${BASE_URL}/robots.txt`, { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" })
   } catch (e) {
     if (e instanceof CliError) throw e
     throw unavailable(e instanceof Error ? e.message : String(e))
@@ -369,7 +365,7 @@ function countHeader(response: Response, name: string): number | null {
 
 /** One page of the vacancy list, without following redirects, with WordPress's paging headers. */
 export async function apiFetch(url: string): Promise<{ body: unknown; total: number | null; totalPages: number | null }> {
-  const response = await fetchPolitely(url, { "User-Agent": USER_AGENT, Accept: "application/json" }, "manual")
+  const response = await fetchPolitely(url, { "User-Agent": USER_AGENT, Accept: "application/json" })
   if (response.status >= 300 && response.status < 400) {
     throw new CliError(
       `gesinesjobtipps.de answered ${response.status} (redirect) to the vacancy list; the redirect target is not requested`,
@@ -475,8 +471,7 @@ export function parseVacancies(body: unknown): JobCard[] {
     const link = httpUrl(item?.link)
     if (typeof item?.id !== "number" || typeof raw !== "string" || link === null) continue
     const { company, title, deadline } = splitTitle(clean(raw))
-    const regions: unknown[] = Array.isArray(item.region) ? item.region : []
-    const names = regions.map((id) => REGION_NAMES.get(id as number)).filter((n): n is string => n !== undefined)
+    const names: string[] = (Array.isArray(item.region) ? item.region : []).flatMap((id: number) => REGION_NAMES.get(id) ?? [])
     const date = typeof item.date_gmt === "string" && /^\d{4}-\d{2}-\d{2}T/.test(item.date_gmt) ? item.date_gmt.slice(0, 10) : null
     cards.push({
       id: String(item.id),

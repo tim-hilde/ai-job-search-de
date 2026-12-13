@@ -1,6 +1,7 @@
 import {
   CliError,
   MAX_PAGES,
+  PER_PAGE,
   apiFetch,
   assertRobotsAllows,
   parseVacancies,
@@ -49,7 +50,7 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
   try {
     if (opts.page !== 1) {
       throw new CliError(
-        `gesinesjobtipps-search returns all pages of the age window (up to ${MAX_PAGES * 100} postings) in one call; narrow it with --region, --jobage or --query instead.`,
+        `gesinesjobtipps-search returns all pages of the age window (up to ${MAX_PAGES * PER_PAGE} postings) in one call; narrow it with --region, --jobage or --query instead.`,
         "PAGE_UNSUPPORTED",
       )
     }
