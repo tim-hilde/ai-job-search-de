@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "path";
-import { CliError, parseVacancies, splitTitle, type JobCard } from "../src/helpers";
+import { CliError, isoDeadline, parseVacancies, splitTitle, type JobCard } from "../src/helpers";
 
 const fixture = (name: string) => Bun.file(join(import.meta.dir, "fixtures", name)).json();
 const byId = (cards: JobCard[], id: string) => cards.find((c) => c.id === id) as JobCard;
@@ -62,6 +62,30 @@ describe("splitTitle", () => {
   });
 });
 
+describe("isoDeadline", () => {
+  test("day and month take the year of the posting", () => {
+    expect(isoDeadline("20.12.", "2026-12-10")).toBe("2026-12-20");
+    expect(isoDeadline("10.12.", "2026-12-10")).toBe("2026-12-10");
+  });
+
+  test("a day and month before the posting date fall in the next year", () => {
+    expect(isoDeadline("10.1.", "2026-12-10")).toBe("2027-01-10");
+  });
+
+  test("a given year is used as is", () => {
+    expect(isoDeadline("15.12.2027", "2026-12-10")).toBe("2027-12-15");
+    expect(isoDeadline("15.12.27", "2026-12-10")).toBe("2027-12-15");
+  });
+
+  test("no deadline, no posting date or an impossible date give null", () => {
+    expect(isoDeadline("ohne Bewerbungsfrist", "2026-12-10")).toBeNull();
+    expect(isoDeadline("no deadline", "2026-12-10")).toBeNull();
+    expect(isoDeadline(null, "2026-12-10")).toBeNull();
+    expect(isoDeadline("20.12.", null)).toBeNull();
+    expect(isoDeadline("31.2.", "2026-12-10")).toBeNull();
+  });
+});
+
 describe("parseVacancies", () => {
   test("the captured API answer", async () => {
     const cards = parseVacancies(await fixture("vacancy.json"));
@@ -72,7 +96,10 @@ describe("parseVacancies", () => {
     expect(byId(cards, "235482").url).not.toContain("utm_source");
     expect(byId(cards, "235932").title).toBe("Mitarbeit Kommunikation: Redaktion & Digitale Inhalte");
     expect(byId(cards, "236015").title).toContain("„Aufsicht der Krankenversicherung, Ambulante gesundheitliche Versorgung“");
-    expect(byId(cards, "236015").deadline).toBe("3.1.");
+    expect(byId(cards, "236015").deadline).toBe("2027-01-03");
+    expect(byId(cards, "235727").deadline).toBe("2026-12-15");
+    expect(byId(cards, "236041").deadline).toBeNull();
+    expect(byId(cards, "236010").deadline).toBeNull();
     expect(byId(cards, "235727").location).toBe("Halle-Leipzig");
   });
 
@@ -82,7 +109,7 @@ describe("parseVacancies", () => {
     expect(byId(cards, "900004")).toMatchObject({
       company: "Verein",
       title: "Referent*in Bildung",
-      deadline: "ohne Bewerbungsfrist",
+      deadline: null,
       location: "Berlin und Umgebung",
     });
     expect(byId(cards, "900005").location).toBeNull();

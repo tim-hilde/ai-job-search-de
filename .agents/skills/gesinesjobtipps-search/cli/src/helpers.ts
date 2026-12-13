@@ -436,6 +436,31 @@ export function splitTitle(text: string): { company: string | null; title: strin
   return { company, title, deadline }
 }
 
+/**
+ * "T.M." carries no year: it is the first such day on or after the posting
+ * date. "ohne Bewerbungsfrist" and "no deadline" mean none.
+ */
+export function isoDeadline(raw: string | null, posted: string | null): string | null {
+  const m = raw?.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?$/)
+  if (!m) return null
+  const [day, month] = [Number(m[1]), Number(m[2])]
+  let year: number
+  if (m[3]) {
+    year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])
+  } else if (posted) {
+    year = Number(posted.slice(0, 4))
+    if (`${year}-${pad(month)}-${pad(day)}` < posted) year++
+  } else {
+    return null
+  }
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return date.toISOString().slice(0, 10)
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, "0")
+}
 export interface JobCard {
   id: string
   title: string
@@ -479,7 +504,7 @@ export function parseVacancies(body: unknown): JobCard[] {
       company,
       location: names.length ? names.join(", ") : null,
       date,
-      deadline,
+      deadline: isoDeadline(deadline, date),
       url: withoutTracking(link),
     })
   }

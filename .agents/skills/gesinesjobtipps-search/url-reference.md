@@ -48,7 +48,7 @@ From `GET /wp-json/wp/v2/region`:
 | `id` | WordPress id → `id` (string) |
 | `date_gmt` | `YYYY-MM-DDTHH:MM:SS` → `date` (`YYYY-MM-DD`) |
 | `link` | The employer's page or a PDF under `/wp-content/uploads/job-pdfs/` (6 of 183); 3 of 183 carry `utm_source` → `url` without `utm_*` |
-| `title.rendered` | "Employer: Job, deadline", HTML entities raw (`&amp;`, `&#038;`, `&#8211;`, `&#8222;`, `&#8220;`, `&#8217;`) |
+| `title.rendered` | "Employer: Job, deadline", HTML entities raw (`&amp;`, `&#038;`, `&#8211;`, `&#8222;`, `&#8220;`, `&#8217;`) → `company`, `title`, `deadline` (ISO; a `T.M.` deadline gets the year of the first such day on or after `date_gmt`) |
 | `region` | Term ids → `location` (names, comma-joined) |
 
 Title format, measured on all 183 titles:

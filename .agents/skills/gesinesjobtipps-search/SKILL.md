@@ -72,7 +72,7 @@ Each result has `id`, `title`, `company`, `location`, `date`, `deadline` and `ur
 - `company` is the text before the first `": "` of Gesine's title, `title` the job without the deadline.
 - `location` is the **region name** ("Berlin und Umgebung", "Halle-Leipzig", "ortsunabhängig", comma-joined when a posting has several). The exact place ("Potsdam", "Halle (Saale) oder remote") is only in the ad.
 - `date` is the publication date (`YYYY-MM-DD`).
-- `deadline` is **raw text** from the title: `20.12.` (day and month, no year), `ohne Bewerbungsfrist` or `no deadline`; the last two mean there is no deadline, store `null`. `null` when the title has no recognisable deadline.
+- `deadline` is an ISO date (`YYYY-MM-DD`) or `null`. Gesine writes `20.12.` without a year; the CLI takes the first such day on or after the publication date (`10.1.` posted on 2026-12-10 → `2027-01-10`). `ohne Bewerbungsfrist` and `no deadline` give `null`.
 - `url` is the employer's page or a PDF under `gesinesjobtipps.de/wp-content/uploads/job-pdfs/`, without `utm_*` parameters.
 
 `meta.total` is the API's count for the whole window; it exceeds `meta.count` when more than 300 postings match, `--limit` cut the list, or a posting without an http(s) link was skipped.
@@ -108,5 +108,5 @@ All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and 
 
 - Health check (/scrape Step 4.75): result URLs point at employer sites or PDFs by design, and detail always returns DETAIL_UNSUPPORTED. Neither is degradation.
 - Region ids are fixed in the CLI (66, 67, 77, checked 2026-12-13). If Gesine renames her regions, searches return nothing; check `/wp-json/wp/v2/region`.
-- Three of 183 titles checked on 2026-12-13 ("WILDCARD: Stelle in Chemnitz (…, 10.1.)") keep their deadline inside `title`; `deadline` is `null` there.
+- Three of 183 titles checked on 2026-12-13 are WILDCARD postings ("WILDCARD: Stelle in Chemnitz (Antidiskriminierungsbüro Sachsen: Antidiskriminierungsberater*in, 10.1.)"): `company` is `WILDCARD` and `deadline` is `null`. Take the employer and the deadline from the text in brackets before storing such a posting.
 - Endpoint and parameter notes: `url-reference.md`.
