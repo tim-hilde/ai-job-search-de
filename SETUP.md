@@ -196,7 +196,7 @@ Or manually: fork on GitHub, then clone your fork.
 > identically either way.
 
 ## 3. Add job portals and install their CLI dependencies
-This fork already includes three portal skills under `.agents/skills/`: `stepstone-search`, `kultweet-search` and `linkedin-search`. All three ship with `enabled: false`. To switch one on, read the "⚠️ Personal use only" section in its `SKILL.md`, then set `enabled: true` in the front matter.
+This fork already includes four portal skills under `.agents/skills/`: `stepstone-search`, `kultweet-search`, `gesinesjobtipps-search` and `linkedin-search`. All four ship with `enabled: false`. To switch one on, read the "⚠️ Personal use only" section in its `SKILL.md`, then set `enabled: true` in the front matter.
 
 Indeed runs through WebSearch (`site:de.indeed.com`), so it needs no portal skill. Add further boards with `/add-portal`.
 

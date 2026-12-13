@@ -13,7 +13,7 @@
 
 ## Installed portal CLIs (primary for `/scrape`)
 
-`/scrape` findet jedes Portal-Skill unter `.agents/skills/*/SKILL.md` und führt zuerst dessen CLI aus. Für den deutschen Markt liegen drei bei: `stepstone-search`, `kultweet-search` und `linkedin-search`. Alle drei sind mit `enabled: false` ausgeliefert; lies im jeweiligen `SKILL.md` den Abschnitt "Personal use only" und setze `enabled: true`, um sie zu nutzen. Weitere Portale baust du mit `/add-portal`. Für diese CLIs brauchst du **keine** passende `site:`-Zeile weiter unten.
+`/scrape` findet jedes Portal-Skill unter `.agents/skills/*/SKILL.md` und führt zuerst dessen CLI aus. Für den deutschen Markt liegen vier bei: `stepstone-search`, `kultweet-search`, `gesinesjobtipps-search` und `linkedin-search`. Alle vier sind mit `enabled: false` ausgeliefert; lies im jeweiligen `SKILL.md` den Abschnitt "Personal use only" und setze `enabled: true`, um sie zu nutzen. Weitere Portale baust du mit `/add-portal`. Für diese CLIs brauchst du **keine** passende `site:`-Zeile weiter unten.
 
 Die `site:`-Vorlagen in dieser Datei sind der **WebSearch-Fallback**: für Portale ohne CLI (Indeed), für Karriereseiten einzelner Arbeitgeber und für den Fall, dass eine CLI ausfällt.
 
@@ -26,6 +26,7 @@ Die `site:`-Vorlagen in dieser Datei sind der **WebSearch-Fallback**: für Porta
 CLI-Portale (primär, über `/scrape` Schritt 1b):
 - **stepstone.de** - Stellenbörse mit dem größten allgemeinen Angebot in Deutschland; CLI `stepstone-search`. Der Begriff wird zum URL-Pfad, daher kein Quoting und kein `OR`; `--location` nimmt eine Stadt (z. B. [YOUR_CITY]).
 - **kultweet.de** - Stellenbörse für Kultur, Museen, Wissenschaft und Bildung; CLI `kultweet-search`. `--location` nimmt ein Bundesland oder `remote`, keine Stadt (Quoting ist ungeprüft).
+- **gesinesjobtipps.de** - Gesines Jobtipps, handverlesene Stellen aus Bildung, Kultur und NGOs, nur für Berlin und Umgebung, Halle-Leipzig und ortsunabhängig; CLI `gesinesjobtipps-search`. Rufe sie pro Lauf **einmal ohne `--query` und ohne `--limit`** auf (Ausnahme von "ein Begriff pro Aufruf" und "~20 pro Aufruf": die Einträge haben keinen Anzeigentext, Stichwörter finden kaum etwas), mit `--jobage 14` und `--region` aus deinem Ort plus `remote`: Berlin und Brandenburg -> `berlin-und-umgebung,remote`, Halle, Leipzig und Umland -> `halle-leipzig,remote`, sonst nur `remote`. Suchst du weder in diesen Regionen noch ortsunabhängig, überspringe das Portal.
 - **linkedin.com/jobs** - LinkedIn-Stellenangebote (Filter: [YOUR_COUNTRY] / [YOUR_CITY]); CLI `linkedin-search`. `--location` nimmt einen Ortsstring wie "Berlin, Germany".
 
 WebSearch (kein CLI):
@@ -154,6 +155,8 @@ Prüfe bei der Auswertung, ob der Stellenort in vertretbarer Pendelentfernung vo
 - [TOO_FAR_AREA] (zu weit) <!-- z. B. München -->
 
 Bei Bundesland-Portalen (kultweet): Die CLI filtert nach Bundesland, nicht nach Stadt. Gib das Bundesland deines Orts an und prüfe den Stellenort danach selbst gegen diese Liste.
+
+Bei gesinesjobtipps ist der Ort nur die Region ("Berlin und Umgebung"); prüfe den genauen Ort in der Anzeige gegen diese Liste.
 
 ## Language Filter
 

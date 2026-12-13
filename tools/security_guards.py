@@ -86,6 +86,7 @@ ALLOWED_PERMISSIONS = {
     "Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts:*)",
     "Bash(bun run .agents/skills/stepstone-search/cli/src/cli.ts:*)",
     "Bash(bun run .agents/skills/kultweet-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/gesinesjobtipps-search/cli/src/cli.ts:*)",
     "Bash(python salary_lookup.py:*)",
     "Bash(python3 salary_lookup.py:*)",
     "Bash(python tools/rank_state.py:*)",

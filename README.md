@@ -40,9 +40,10 @@ Dieser Fork passt AI Job Search an den deutschen Arbeitsmarkt an, vor allem für
 
 - Die Suchbegriffe in `.claude/skills/job-scraper/search-queries.md` sind auf Deutsch.
 - Indeed wird über die normale Websuche abgefragt (`site:de.indeed.com`).
-- Drei Jobbörsen sind schon eingebaut, aber **ausgeschaltet**:
+- Vier Jobbörsen sind schon eingebaut, aber **ausgeschaltet**:
   - `stepstone-search` (StepStone),
   - `kultweet-search` (kultweet, Stellen im Kulturbereich),
+  - `gesinesjobtipps-search` (Gesines Jobtipps, Stellen in Bildung, Kultur und NGOs für Berlin und Halle-Leipzig),
   - `linkedin-search` (LinkedIn). Das ist eine unveränderte Kopie aus [community-portals](https://github.com/ai-job-search-dev/community-portals) im Stand `community-portals@24c1763`.
 - Weitere Börsen lassen sich mit `/add-portal` ergänzen.
 
@@ -57,11 +58,11 @@ Git brauchst du dafür nicht. `/setup` überspringt die Git-Prüfung dann einfac
 
 **Bun muss installiert sein**
 
-Die drei Börsen-Werkzeuge laufen mit dem Programm [Bun](https://bun.sh). Ohne Bun funktionieren sie nicht, die Suche über die normale Websuche (zum Beispiel Indeed) läuft aber auch ohne. Wie du Bun installierst, steht in [SETUP.md](SETUP.md) im Abschnitt „Bun (for job search tools)". Du kannst auch einfach Claude Code bitten, Bun für dich zu installieren.
+Die vier Börsen-Werkzeuge laufen mit dem Programm [Bun](https://bun.sh). Ohne Bun funktionieren sie nicht, die Suche über die normale Websuche (zum Beispiel Indeed) läuft aber auch ohne. Wie du Bun installierst, steht in [SETUP.md](SETUP.md) im Abschnitt „Bun (for job search tools)". Du kannst auch einfach Claude Code bitten, Bun für dich zu installieren.
 
 **Börsen einschalten**
 
-Alle drei Börsen sind zu Beginn ausgeschaltet. „Ausgeschaltet“ heißt: `/scrape` benutzt sie nicht. Die Erlaubnis, sie auszuführen, bleibt bestehen. Den Schalter findest du in der Datei `.agents/skills/<name>/SKILL.md` (zum Beispiel `.agents/skills/stepstone-search/SKILL.md`). Der Ordner `.agents` ist versteckt. Ganz oben steht dort die Zeile `enabled: false`. Zum Einschalten wird daraus `enabled: true`. Am einfachsten bittest du Claude Code, die Datei zu öffnen und die Börse einzuschalten.
+Alle vier Börsen sind zu Beginn ausgeschaltet. „Ausgeschaltet“ heißt: `/scrape` benutzt sie nicht. Die Erlaubnis, sie auszuführen, bleibt bestehen. Den Schalter findest du in der Datei `.agents/skills/<name>/SKILL.md` (zum Beispiel `.agents/skills/stepstone-search/SKILL.md`). Der Ordner `.agents` ist versteckt. Ganz oben steht dort die Zeile `enabled: false`. Zum Einschalten wird daraus `enabled: true`. Am einfachsten bittest du Claude Code, die Datei zu öffnen und die Börse einzuschalten.
 
 **Wichtig: Börsen nur privat nutzen, nur wenige Abfragen**
 
@@ -70,6 +71,7 @@ Die Börsen-Werkzeuge sind nur für deine eigene, private Stellensuche gedacht. 
 - **LinkedIn:** Die Nutzungsbedingungen von LinkedIn verbieten automatische Zugriffe. Das Werkzeug liest nur öffentliche Stellenseiten und meldet sich nicht bei LinkedIn an, dein LinkedIn-Konto ist also nicht beteiligt. Bei zu vielen Abfragen kann LinkedIn die Abfragen aber bremsen oder blockieren.
 - **StepStone** liefert pro Suchbegriff nur die erste Ergebnisseite (25 Treffer), weil die robots.txt der Seite Suchen mit weiteren Parametern verbietet.
 - **kultweet** sperrt Job-Bots in seiner robots.txt ausdrücklich. Das Werkzeug prüft diese Datei deshalb vor jeder Suche und bricht ab, wenn die Suche nicht erlaubt ist. Es stellt pro Suche nur eine Anfrage an die Trefferliste. kultweet hat keine eigenen Stellenseiten: Die Anzeigen liegen bei den Arbeitgebern oder als PDF und werden einzeln per WebFetch geladen.
+- **Gesines Jobtipps** erlaubt den Abruf in seiner robots.txt. Das Werkzeug prüft sie trotzdem vor jeder Suche und fragt die Stellenliste höchstens dreimal pro Suche ab. Es gibt nur drei Regionen: Berlin und Umgebung, Halle-Leipzig und ortsunabhängig. Wohnst du woanders, bringt dir die Börse nur die ortsunabhängigen Stellen. Gesine stellt die Liste von Hand zusammen und finanziert sie über [freiwillige Zahlungen](https://gesinesjobtipps.de/freiwillige-zahlungen/).
 
 **Updates**
 
@@ -98,7 +100,7 @@ Es gibt kein automatisches Update. Eine neue Version bedeutet einen neuen Downlo
 
 Die Dateien `CLAUDE.md`, die sieben Profildateien und `search-queries.md` brauchst du nur zu kopieren, wenn du `/setup` nicht neu durchlaufen willst.
 
-Ein neuer Download setzt außerdem bei allen drei Börsen `enabled` wieder auf `false`. Du musst die Börsen, die du nutzen willst, danach erneut einschalten.
+Ein neuer Download setzt außerdem bei allen vier Börsen `enabled` wieder auf `false`. Du musst die Börsen, die du nutzen willst, danach erneut einschalten.
 
 *Der Rest dieser README und die SETUP.md sind das englische Original. In diesem Fork sind die Börsen schon enthalten, deshalb brauchst du die dortigen Schritte zum Kopieren aus community-portals (zum Beispiel jobindex) nicht.*
 
