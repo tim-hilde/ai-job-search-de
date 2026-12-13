@@ -1,0 +1,20 @@
+{
+  "name": "gesinesjobtipps-cli",
+  "version": "1.0.0",
+  "description": "CLI for searching Gesines Jobtipps (gesinesjobtipps.de: hand-picked jobs in education, culture and NGOs for Berlin and Halle-Leipzig) via its WordPress REST API — no authentication, zero runtime dependencies. Personal use only; checks robots.txt before every search.",
+  "type": "module",
+  "main": "src/cli.ts",
+  "bin": {
+    "gesinesjobtipps-search": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test --timeout 30000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/bun": "1.4.4"
+  }
+}

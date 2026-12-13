@@ -1,0 +1,58 @@
+[
+  {
+    "id": 900001,
+    "date_gmt": "2026-12-11T09:00:00",
+    "link": "https://example.org/a",
+    "title": {
+      "rendered": "Freie Stelle ohne Doppelpunkt, 1.2."
+    },
+    "region": [
+      66
+    ]
+  },
+  {
+    "id": 900002,
+    "date_gmt": "2026-12-11T09:00:00",
+    "link": "mailto:jobs@example.org",
+    "title": {
+      "rendered": "Verein: Referent*in, ohne Bewerbungsfrist"
+    },
+    "region": [
+      66
+    ]
+  },
+  {
+    "id": 900003,
+    "date_gmt": "2026-12-11T09:00:00",
+    "link": "",
+    "title": {
+      "rendered": "Verein: Referent*in, ohne Bewerbungsfrist"
+    },
+    "region": [
+      66
+    ]
+  },
+  {
+    "id": 900004,
+    "date_gmt": "2026-12-11T09:00:00",
+    "link": "https://example.org/d",
+    "title": {
+      "rendered": "Verein: <em>Referent*in</em>\u200b Bildung, ohne Bewerbungsfrist"
+    },
+    "region": [
+      66,
+      999
+    ]
+  },
+  {
+    "id": 900005,
+    "date_gmt": "2026-12-11T09:00:00",
+    "link": "https://example.org/e",
+    "title": {
+      "rendered": "Verein: Projektleitung, 20.12."
+    },
+    "region": [
+      999
+    ]
+  }
+]
